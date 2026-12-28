@@ -1,6 +1,6 @@
 {
   "name": "lgx-route-studio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Explore a walking network and replay MCP route decisions in a browser.",
@@ -10,11 +10,13 @@
   "scripts": {
     "dev": "vite",
     "check": "tsc --noEmit",
+    "pretest": "npm run engine",
     "test": "tsx --test tests/*.test.ts",
     "build": "npm run check && vite build",
     "start": "tsx server/index.ts",
     "preview": "vite preview",
     "e2e": "playwright test",
+    "measure": "node scripts/measure.mjs",
     "engine": "node scripts/engine.mjs",
     "predev": "npm run engine",
     "prebuild": "npm run engine"

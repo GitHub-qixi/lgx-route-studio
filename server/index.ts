@@ -11,8 +11,9 @@ const index = readFileSync("./dist/index.html", "utf8").replace(
   /name="route-mode" content="browser"/,
   `name="route-mode" content="${mode}"`,
 );
-mkdirSync("data", { recursive: true });
-const db = new Favorites("./data/favorites.db");
+const temporary = process.env.LGX_EPHEMERAL === "1";
+if (!temporary) mkdirSync("data", { recursive: true });
+const db = new Favorites(temporary ? ":memory:" : "./data/favorites.db");
 const app = createApp(db, binary ? pythonAgent(binary) : undefined);
 app.get("/", (c) => c.html(index));
 app.get("/index.html", (c) => c.html(index));

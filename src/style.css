@@ -823,6 +823,25 @@ dialog {
 dialog::backdrop {
   background: #153b4057;
 }
+.recalculate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+  background: var(--soft);
+  border-radius: 9px;
+  color: var(--teal);
+  padding: 3px 12px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+.recalculate button {
+  flex: none;
+  min-width: 38px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .dialog-content {
   padding: 24px;
 }

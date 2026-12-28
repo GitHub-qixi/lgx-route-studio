@@ -89,12 +89,19 @@ function Path({
 
 function useSize() {
   const ref = useRef<HTMLDivElement>(null);
-  const [size, set] = useState({ w: 960, h: 700 });
+  const [size, set] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
+    const node = ref.current!;
+    const measure = ({ width: w, height: h }: DOMRectReadOnly) =>
+      set((previous) =>
+        previous.w === w && previous.h === h ? previous : { w, h },
+      );
+    // Draw markers once at the real size, before the first paint on phones.
+    measure(node.getBoundingClientRect());
     const observer = new ResizeObserver(([entry]) =>
-      set({ w: entry.contentRect.width, h: entry.contentRect.height }),
+      measure(entry.contentRect),
     );
-    observer.observe(ref.current!);
+    observer.observe(node);
     return () => observer.disconnect();
   }, []);
   return { ref, ...size };
@@ -175,6 +182,7 @@ export function WalkingMap({ trace, free, focus, change }: Props) {
       : [...q.closed, id];
     change({ ...q, stepFree: free, closed: closed.sort() });
   };
+  if (!w || !h) return <div ref={ref} className="map" />;
   return (
     <div
       ref={ref}

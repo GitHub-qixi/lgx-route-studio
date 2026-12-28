@@ -16,7 +16,7 @@ import {
   type Trace,
   type Request,
 } from "./domain";
-import { mode, exportTrace } from "./client";
+import { mode, exportTrace, checkTrace } from "./client";
 
 export function Dialog({
   title,
@@ -64,14 +64,31 @@ type TraceProps = {
 
 export function Calls({ trace, pickFile, example, imported }: TraceProps) {
   const [shown, setShown] = useState(-1);
-  const source = trace.source === "mcp" ? "Python / MCP" : "Go / WebAssembly";
+  const [check, setCheck] = useState<"ready" | "busy" | "done" | "error">(
+    "ready",
+  );
+  const source = {
+    mcp: "Python / MCP",
+    wasm: "Go / WebAssembly",
+    index: "Go / 本地索引",
+  }[trace.source];
+  async function verify() {
+    setCheck("busy");
+    try {
+      await checkTrace(trace, true);
+      setCheck("done");
+    } catch {
+      setCheck("error");
+    }
+  }
   return (
     <>
       <p className="subtle">
         {routeTitle(trace.request)}
         <br />
         {imported ? "已导入 · " : ""}
-        {source} · {trace.events.length} 次调用
+        {source} · {trace.events.length}{" "}
+        {trace.source === "index" ? "步查询" : "次调用"}
       </p>
       <ol className="trace">
         {trace.events.map((event, i) => {
@@ -108,6 +125,23 @@ export function Calls({ trace, pickFile, example, imported }: TraceProps) {
           );
         })}
       </ol>
+      <div className="recalculate">
+        <span role="status">
+          {check === "done"
+            ? "Go 复算一致"
+            : check === "busy"
+              ? "正在用 Go 复算…"
+              : check === "error"
+                ? "复算未完成，请检查网络或记录。"
+                : "用 WebAssembly 核对地名和路线"}
+        </span>
+        {(check === "ready" || check === "error") && (
+          <button className="text-button" onClick={() => void verify()}>
+            {check === "error" ? "重试" : "复算"}
+          </button>
+        )}
+        {check === "done" && <CircleCheck size={17} />}
+      </div>
       <div className="file-actions">
         <button onClick={() => exportTrace(trace)}>
           <Download size={16} />
@@ -123,7 +157,9 @@ export function Calls({ trace, pickFile, example, imported }: TraceProps) {
           ? "已按本地路网复核地名和路线，来源由文件声明。"
           : trace.source === "mcp"
             ? "记录来自 Python Agent 对 Go 服务的实际调用。"
-            : "当前路线在浏览器本地计算。"}
+            : trace.source === "index"
+              ? "本次从 Go 预先计算的路网中查找，复算时才加载完整引擎。"
+              : "当前路线在浏览器本地计算。"}
         导出的文件含查询地名，分享前请检查。
       </p>
       <button className="text-button" onClick={example}>

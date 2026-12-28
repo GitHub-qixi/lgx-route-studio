@@ -14,18 +14,20 @@
 - 点地图上的地点设置起终点或途经点。点击桥名模拟封闭，再点一次恢复通行。
 - 在「最短路线」与「避开台阶」之间切换。实线代表当前选择，虚线代表对照路线。点击路线详情里的路段，地图会高亮对应位置。
 - 将终点换成观景台，观察无台阶路线不可达时的处理。可以[直接打开这个案例](https://github-qixi.github.io/lgx-route-studio/#from=station&to=deck&mode=free)。
-- 在「调用记录」中检查输入与返回值，导出 JSON 或导入 [Python Agent 的实际记录](https://github.com/GitHub-qixi/lgx-route-agent/blob/main/examples/station.json)。应用会核对路段、距离、台阶、封路情况，再用 Go 引擎重算。
+- 在「调用记录」中查看每一步，导出 JSON 或导入 [Python Agent 的实际记录](https://github.com/GitHub-qixi/lgx-route-agent/blob/v0.2.0/examples/station.json)。导入时自动校验地点、路径、距离和台阶。点击「复算」可再用 Go WebAssembly 实时核对。
 - 聚焦地图后用 `+`、`-` 和方向键缩放平移。地点和封路也能通过表单操作。分享链接只包含路线参数。
 
 ## 三种运行方式
 
 | 环境 | 如何算路 | 收藏位置 |
 | --- | --- | --- |
-| GitHub Pages、开发服务器、静态预览 | Web Worker 中的 Go WebAssembly | 当前浏览器 |
-| 本机 Node 服务 | 同一份 WebAssembly | 本地 SQLite |
+| GitHub Pages、开发服务器、静态预览 | 本地路线索引，复算时使用 Go WebAssembly | 当前浏览器 |
+| 本机 Node 服务 | 同一份索引与 WebAssembly | 本地 SQLite |
 | 本机 Node 服务配置 `LGX_ROUTE_AGENT` | Node 调用 Python，Python 通过 MCP 连接 Go | 本地 SQLite |
 
 首屏展示[实测 MCP 示例](src/data/example.json)。修改路线后，调用记录会注明实际使用的引擎。在线版不连接模型，不需要密钥。
+
+构建时用 Go 引擎生成 4,096 条路线和 617 个地名片段的查询结果。页面加载完毕后，普通问路和封桥可断网操作。点击「复算」，或导入封闭普通街道的路线时，浏览器才按需加载完整算路引擎。[首个查询的性能对照](docs/first-query.md)介绍了模拟慢网测试和结果校验。
 
 「问路」用[有限的中英文句式](src/question.ts)识别起终点、一个途经点和台阶偏好。已有封路条件会保留。浏览器先在本机查找地名，有多个候选时暂停，确认后再继续。在 Agent 模式中，Node 把地名与选择送给本机 Python 进程，通过 MCP 再次核对并规划。导出的记录中有查询用的地名，分享链接和收藏只保留路线参数。
 
@@ -61,6 +63,7 @@ LGX_ROUTE_AGENT=lgx-route-agent npm start
 | --- | --- |
 | [地图绘制](src/map/City.tsx) 和 [交互](src/map/WalkingMap.tsx) | 自绘街区、地标、桥梁与路段坐标，支持点选和触控缩放 |
 | [数据校验](src/domain.ts) | 用 Zod 检查类型、路段连接关系与调用顺序 |
+| [生成索引](scripts/precompute.mjs) 和 [查询索引](src/route-index.ts) | 复用 Go 的实际路径，保留不可达、零距离和途经点的区别 |
 | [Web Worker](src/worker.ts) | 按需加载 Go 模块，优先使用压缩版本 |
 | [Hono API](server/app.ts) 和 [SQLite 存储](server/store.ts) | 路线查询、请求大小限制、并发管理与本地收藏 |
 | [浏览器测试](e2e/routes.spec.ts) | 桌面与手机交互、分享恢复、导入导出、无障碍检查 |
@@ -72,9 +75,12 @@ npm test
 npm run build
 npx playwright install chromium
 npm run e2e
+npm run measure
 ```
 
-本机已装 Chrome 时可将 `PLAYWRIGHT_CHANNEL` 设为 `chrome`。配置 `LGX_ROUTE_AGENT` 后，`npm test` 会额外运行从 Node 到 Go 的跨进程测试。默认浏览器测试启动独立的静态预览，可通过 `STUDIO_TEST_URL` 指定单独的测试服务。测试会在该服务中写入和移除示例收藏。
+本机已装 Chrome 时可将 `PLAYWRIGHT_CHANNEL` 设为 `chrome`。配置 `LGX_ROUTE_AGENT` 后，`npm test` 会额外运行从 Node 到 Go 的跨进程测试。
+
+`npm run e2e` 默认启动独立的静态预览。将 `STUDIO_TEST_MODE` 设为 `local` 可测试 Hono 服务，设为 `agent` 可测试完整链路（需同时配置 `LGX_ROUTE_AGENT`）。这两种方式使用临时内存数据库，运行结束后自动关闭服务。也可只设置 `STUDIO_TEST_URL` 复核已部署的测试实例。测试会增删示例收藏，请勿指向存有个人收藏的服务。
 
 ## 来源与许可
 

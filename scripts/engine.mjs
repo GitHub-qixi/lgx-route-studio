@@ -11,6 +11,7 @@ import {
 import { gzipSync } from "node:zlib";
 import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
+import { precompute } from "./precompute.mjs";
 
 // The Go module cache is read-only. Copy bytes instead of propagating that
 // attribute to generated files, and repair files produced by older builds.
@@ -84,3 +85,4 @@ copyAsset(
   "node_modules/lucide-react/LICENSE",
   "public/engine/LUCIDE-LICENSE.txt",
 );
+await precompute(read("src/data/network.json"));

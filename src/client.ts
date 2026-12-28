@@ -8,6 +8,7 @@ import {
   type Trace,
 } from "./domain";
 import type { Resolved } from "./question";
+import { indexedLookup, indexedTrace } from "./route-index";
 
 export const mode =
   document.querySelector<HTMLMetaElement>('meta[name="route-mode"]')?.content ??
@@ -77,6 +78,10 @@ async function runWorker(query: Request | string) {
   return new Promise<unknown>((resolve, reject) => {
     const timer = setTimeout(() => {
       pending.delete(id);
+      if (!pending.size) {
+        worker?.terminate();
+        worker = undefined;
+      }
       reject(new Error("下载地图引擎超时，请检查网络后重试。"));
     }, 30000);
     pending.set(id, {
@@ -93,7 +98,8 @@ async function runWorker(query: Request | string) {
   });
 }
 
-export async function lookup(query: string) {
+export async function lookup(query: string, useWasm = false) {
+  if (!useWasm) return indexedLookup(query);
   const result = await runWorker(query);
   return searchSchema.parse({
     name: "search_places",
@@ -118,7 +124,7 @@ export async function plan(
       throw new Error("收到的行程与请求不符。");
     return output;
   }
-  const output = parseTrace(await runWorker(q));
+  const output = indexedTrace(q) ?? parseTrace(await runWorker(q));
   if (!resolved) return output;
   return parseTrace({
     ...output,
@@ -135,17 +141,23 @@ export async function importTrace(file: File) {
   } catch {
     throw new Error("记录格式或路线有误，请选择栖川地图导出的 JSON。");
   }
-  const live = await plan(trace.request, true);
+  await checkTrace(trace);
+  return trace;
+}
+
+export async function checkTrace(trace: Trace, useWasm = false) {
+  const live = useWasm
+    ? parseTrace(await runWorker(trace.request))
+    : await plan(trace.request, true);
   for (const event of trace.events) {
     if (
       event.name === "search_places" &&
-      !same(event.result, (await lookup(event.arguments.query)).result)
+      !same(event.result, (await lookup(event.arguments.query, useWasm)).result)
     )
       throw new Error("地名查找结果与记录不符，导入已取消。");
   }
   if (!same(trace.routes, live.routes))
     throw new Error("重新计算的路线与记录不符，导入已取消。");
-  return trace;
 }
 
 export function exportTrace(t: Trace) {

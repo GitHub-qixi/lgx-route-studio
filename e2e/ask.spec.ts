@@ -47,7 +47,7 @@ test("direct question prompts before planning, preserves a trace, and exports a 
     (await page.locator('meta[name="route-mode"]').getAttribute("content")) ===
     "agent";
   await expect(modal).toContainText(
-    agent ? "Python / MCP · 5 次调用" : "Go / WebAssembly · 5 次调用",
+    agent ? "Python / MCP · 5 次调用" : "Go / 本地索引 · 5 步查询",
   );
   await expect(modal.locator("li").first()).toContainText("柳堤公园、滨江公园");
   const [download] = await Promise.all([

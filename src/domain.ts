@@ -75,7 +75,7 @@ const eventSchema = z.discriminatedUnion("name", [
 ]);
 const traceSchema = z.strictObject({
   schemaVersion: z.literal(1),
-  source: z.enum(["wasm", "mcp"]),
+  source: z.enum(["wasm", "mcp", "index"]),
   network: networkId,
   request: requestSchema,
   routes: z.strictObject({ shortest: routeSchema, stepFree: routeSchema }),
@@ -165,6 +165,7 @@ export function parseTrace(input: unknown): Trace {
 export function computeTrace(
   q: Request,
   plan: (args: Request) => Route,
+  source: "wasm" | "index" = "wasm",
 ): Trace {
   const events = [false, true].map((stepFree) => {
     const args = { ...q, stepFree };
@@ -172,7 +173,7 @@ export function computeTrace(
   });
   return parseTrace({
     schemaVersion: 1,
-    source: "wasm",
+    source,
     network: city.id,
     request: q,
     routes: { shortest: events[0].result, stepFree: events[1].result },
