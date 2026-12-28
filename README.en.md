@@ -10,6 +10,8 @@ Click a landmark to change the endpoints, or a bridge to close it. Compare **Sho
 
 The opening example comes from a real [Python MCP session](src/data/example.json). The [Go planner](https://github.com/GitHub-qixi/lgx-route-mcp) generates a small lookup table for all 4,096 combinations of endpoints, bridge closures and step policies at build time. Common queries work offline after the page loads. Click **Verify** under **Trace** to verify the result with WebAssembly in a worker. Street closures outside the table also use that worker. Switch languages in the header without changing the trip or reloading the page. The English share link includes `?lang=en`. All map data is fictional.
 
+Use the map’s own keyboard controls to zoom with `+` or `-` and pan with the arrow keys. [Why did tapping a park close a bridge?](docs/map-labels.md#why-did-tapping-a-park-close-a-bridge) compares two phone screenshots and shows how to test the actual tap target.
+
 ## Ask for directions
 
 Open **Ask** and enter `From south station to art museum, step-free`. The [park example](https://github-qixi.github.io/lgx-route-studio/?lang=en#ask) asks which park you mean. Pick Willow Park (755 m) or River Park (680 m). The [offline grammar](src/question.ts) accepts a start, a destination, one optional waypoint and a step policy. It keeps current closures. The search index resolves names locally. If the local Python agent is configured, it checks the choices again over MCP.
@@ -47,6 +49,8 @@ npm run e2e
 npm run measure
 npm run capture
 ```
+
+For Firefox and WebKit coverage alongside Chromium, run `npx playwright install firefox webkit` and then `npm run e2e:cross`. See the [phone example](docs/map-labels.md#why-did-tapping-a-park-close-a-bridge).
 
 The Node-to-MCP integration test runs when `LGX_ROUTE_AGENT` is set. After a build, `npm run capture` starts a temporary preview to update both screenshots. Browser tests cover both languages, desktop and mobile layouts, closures, playback, favorites, trace validation and accessibility. Set `STUDIO_TEST_MODE` to `local` for Hono or `agent` for the Python/MCP stack with `LGX_ROUTE_AGENT` configured. Playwright starts and stops the server with a disposable in-memory SQLite database. To test a separate deployment, set only `STUDIO_TEST_URL`. These tests add and remove a sample favorite.
 

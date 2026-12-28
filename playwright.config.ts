@@ -13,17 +13,24 @@ if (mode === "agent" && !executable)
     "Point LGX_ROUTE_AGENT at an installed Python CLI for Agent tests.",
   );
 
+export const desktop = { viewport: { width: 1370, height: 800 } };
+export const phone = {
+  viewport: { width: 375, height: 812 },
+  hasTouch: true,
+  isMobile: true,
+};
+const channel = process.env.PLAYWRIGHT_CHANNEL;
+
 export default defineConfig({
   testDir: "./e2e",
   retries: 0,
   timeout: 32000,
   expect: { timeout: 8500 },
-  // Node exposes one shared test database to both device profiles.
+  // Node exposes one shared test database to all device profiles.
   workers: service || process.env.STUDIO_TEST_URL ? 1 : 2,
   use: {
     baseURL,
     locale: "zh-CN",
-    channel: process.env.PLAYWRIGHT_CHANNEL,
     screenshot: "only-on-failure",
   },
   webServer: process.env.STUDIO_TEST_URL
@@ -43,14 +50,7 @@ export default defineConfig({
         reuseExistingServer: false,
       },
   projects: [
-    { name: "desktop", use: { viewport: { width: 1370, height: 800 } } },
-    {
-      name: "phone",
-      use: {
-        viewport: { width: 375, height: 812 },
-        hasTouch: true,
-        isMobile: true,
-      },
-    },
+    { name: "desktop", use: { ...desktop, channel } },
+    { name: "phone", use: { ...phone, channel } },
   ],
 });

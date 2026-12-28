@@ -121,6 +121,7 @@ const english = {
   设为起点: "Start",
   途经这里: "Via",
   设为终点: "End",
+  虚构路网: "Fictional map",
   "栖川 · 虚构路网": "Qichuan · Fictional map",
   隐藏对照: "Hide alternative",
   显示对照: "Compare",

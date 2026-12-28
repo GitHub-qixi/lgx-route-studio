@@ -25,7 +25,7 @@ function copyAsset(input, output) {
   writeFileSync(output, readFileSync(input));
 }
 
-const source = "github.com/GitHub-qixi/lgx-route-mcp@v0.2.0";
+const source = "github.com/GitHub-qixi/lgx-route-mcp@v0.2.1";
 const go = (...args) => execFileSync("go", args, { encoding: "utf8" }).trim();
 const root = process.env.LGX_MCP_DIR
   ? resolve(process.env.LGX_MCP_DIR)

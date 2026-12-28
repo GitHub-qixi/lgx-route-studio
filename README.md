@@ -67,6 +67,7 @@ LGX_ROUTE_AGENT=lgx-route-agent npm start
 | 位置 | 内容 |
 | --- | --- |
 | [地图绘制](src/map/City.tsx) 和 [交互](src/map/WalkingMap.tsx) | 自绘街区、地标、桥梁与路段坐标，支持点选和触控缩放 |
+| [标注布局](src/map/labels.ts) 和 [点选测试](e2e/map-labels.spec.ts) | [点的是公园，为什么关了桥？](docs/map-labels.md) 看同一条路线在手机上的修复前后对比 |
 | [数据校验](src/domain.ts) | 用 Zod 检查类型、路段连接关系与调用顺序 |
 | [生成索引](scripts/precompute.mjs) 和 [查询索引](src/route-index.ts) | 复用 Go 的实际路径，保留不可达、零距离和途经点的区别 |
 | [Web Worker](src/worker.ts) | 按需加载 Go 模块，优先使用压缩版本 |
@@ -83,6 +84,8 @@ npm run e2e
 npm run measure
 npm run capture
 ```
+
+可选的 `npm run e2e:cross` 会增测 Firefox 和 WebKit，先执行 `npx playwright install firefox webkit`。详见[小屏地图点选示例](docs/map-labels.md)。
 
 构建后，`npm run capture` 会临时启动预览服务，更新中英文截图。本机已装 Chrome 时可将 `PLAYWRIGHT_CHANNEL` 设为 `chrome`。配置 `LGX_ROUTE_AGENT` 后，`npm test` 会额外运行从 Node 到 Go 的跨进程测试。
 

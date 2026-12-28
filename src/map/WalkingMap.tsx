@@ -17,6 +17,7 @@ import {
 } from "../domain";
 import { useLocale } from "../locale";
 import { City, line, geometry } from "./City";
+import { arrangeLabels } from "./labels";
 
 type Props = {
   trace: Trace;
@@ -120,7 +121,8 @@ export function WalkingMap({ trace, free, focus, change }: Props) {
     alternative = selected(trace, !free);
   const canCompare =
     current.found && alternative.found && current.meters !== alternative.meters;
-  const base = Math.max(0.12, Math.min(w / 975, h / 726));
+  // Leave space above and below the city for the controls and the pins.
+  const base = Math.max(0.12, Math.min(w / 975, h / 726, (h - 135) / 516));
   const s = base * view.zoom;
   const dx = w / 2 - view.x * s - 500 * s,
     dy = h / 2 - view.y * s - 355 * s;
@@ -128,6 +130,9 @@ export function WalkingMap({ trace, free, focus, change }: Props) {
   const point = city.places.find((p) => p.id === pick);
   const highlighted =
     focus === null ? [] : current.stops.slice(focus, focus + 2);
+  useLayoutEffect(() => {
+    if (w && h && ref.current) arrangeLabels(ref.current);
+  }, [w, h, view, trace, free, en, showAlt, ref]);
   useEffect(() => {
     setPick(undefined);
     setView(home);
@@ -309,13 +314,10 @@ export function WalkingMap({ trace, free, focus, change }: Props) {
           : closed
             ? "恢复通行"
             : "模拟封闭";
-        const x = dx + (e.id === "sun-bridge" ? 472 : 478) * s;
-        const y =
-          dy +
-          ({ "willow-bridge": 121, "stone-bridge": 321, "sun-bridge": 490 }[
-            e.id
-          ] ?? 0) *
-            s;
+        // The middle of each crossing is defined by the two riverbank vertices.
+        const [west, east] = e.shape;
+        const x = dx + ((west[0] + east[0]) / 2) * s;
+        const y = dy + ((west[1] + east[1]) / 2) * s;
         if (x < 0 || x > w || y < 0 || y > h) return null;
         return (
           <button
@@ -381,7 +383,9 @@ export function WalkingMap({ trace, free, focus, change }: Props) {
           </div>
         </div>
       )}
-      <span className="map-credit">{t("栖川 · 虚构路网")}</span>
+      <span className="map-credit">
+        {t(w < 440 ? "虚构路网" : "栖川 · 虚构路网")}
+      </span>
       {canCompare && (
         <button
           className="compare-toggle"

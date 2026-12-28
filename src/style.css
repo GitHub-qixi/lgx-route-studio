@@ -166,7 +166,7 @@ main {
   display: grid;
   grid-template-columns: clamp(350px, 29vw, 424px) 1fr;
   flex: 1;
-  min-height: 0;
+  min-height: 326px;
 }
 .sidebar {
   position: relative;
@@ -596,10 +596,18 @@ h1 svg {
   pointer-events: none;
 }
 .place {
+  /* Center without a transform. Each button's transparent hit area must
+     stay underneath the visible labels of neighbouring buttons. */
+  --hit-w: 60px;
+  --hit-h: 50px;
   position: absolute;
-  width: 60px;
-  height: 50px;
-  transform: translate(-50%, -50%);
+  width: var(--hit-w);
+  height: var(--hit-h);
+  margin-left: calc(var(--hit-w) / -2);
+  margin-top: calc(var(--hit-h) / -2);
+}
+.dot,
+.label {
   z-index: 1;
 }
 .dot {
@@ -615,6 +623,7 @@ h1 svg {
 }
 .label {
   position: absolute;
+  line-height: 1.25;
   top: calc(50% + 8px);
   font-weight: 600;
   white-space: nowrap;
@@ -640,11 +649,14 @@ h1 svg {
   color: #153f7d;
   font-weight: 700;
 }
-.pin {
+.pin .dot,
+.pin .label {
   z-index: 2;
 }
 .pin .dot {
   position: relative;
+  /* Paint the tail above the marker background but below its text. */
+  isolation: isolate;
   width: 32px;
   height: 32px;
   background: #007562;
@@ -653,10 +665,12 @@ h1 svg {
   font-weight: 700;
   border: 2.5px solid white;
   box-shadow: 0 3px 5px #00322532;
-  transform: translateY(-9px);
+  /* The pin offset must be final when its label is measured. */
+  top: -9px;
 }
 .pin .dot::after {
   content: "";
+  z-index: -1;
   position: absolute;
   bottom: -4px;
   left: calc(50% - 5px);
@@ -695,9 +709,22 @@ h1 svg {
   font-weight: 600;
   box-shadow: var(--shadow);
 }
+.bridge::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: 100%;
+  left: calc(50% + var(--anchor, 0px));
+  transform: translateX(-50%);
+  width: 2px;
+  border-radius: 2px;
+  height: var(--stem, 0);
+  background: currentColor;
+  opacity: 0.58;
+}
 /* The middle bridge bends toward East Square. Leave room to tap both. */
 .map[data-compact="true"] .bridge[data-bridge="stone-bridge"] {
-  transform: translate(-50%, calc(-100% - 17px));
+  transform: translate(-50%, calc(-100% - 13px));
 }
 .map[data-compact="true"] .bridge.closed span {
   display: none;
@@ -1011,7 +1038,8 @@ dialog::backdrop {
   .via-select:hover {
     color: #003f37;
   }
-  .place:hover {
+  .place:hover .dot,
+  .place:hover .label {
     z-index: 3;
   }
   .file-actions button:hover,
@@ -1229,7 +1257,7 @@ dialog::backdrop {
   }
   .canvas {
     order: 2;
-    height: clamp(312px, 72vw, 438px);
+    height: clamp(328px, 77vw, 438px);
   }
   .output {
     order: 3;
@@ -1253,6 +1281,12 @@ dialog::backdrop {
     margin-top: 14px;
     padding: 13px 0 5px;
   }
+  .dialog-content {
+    padding: 19px;
+  }
+}
+/* A landscape phone can have desktop columns but a very short map. */
+@media (max-width: 800px), (max-height: 569px) {
   .legend,
   .map-credit,
   .compare-toggle {
@@ -1281,9 +1315,14 @@ dialog::backdrop {
     right: 11px;
   }
   .map-tools {
+    grid-auto-flow: column;
     bottom: 11px;
     right: 11px;
     border-radius: 7px;
+  }
+  .map-tools button + button {
+    border-top: 0;
+    border-left: 1px solid var(--line);
   }
   .map-tools button {
     width: 32px;
@@ -1294,8 +1333,8 @@ dialog::backdrop {
     height: 16px;
   }
   .place {
-    width: 38px;
-    height: 36px;
+    --hit-w: 38px;
+    --hit-h: 36px;
   }
   .dot {
     width: 9px;
@@ -1322,6 +1361,7 @@ dialog::backdrop {
   }
   .bridge {
     font-size: 10px;
+    min-height: 24px;
     padding: 2px 4px;
     transform: translate(-50%, -110%);
     border-radius: 5px;
@@ -1335,9 +1375,6 @@ dialog::backdrop {
   .bridge.closed svg {
     height: 10px;
     width: 10px;
-  }
-  .dialog-content {
-    padding: 19px;
   }
 }
 @media (max-width: 540px) {
@@ -1365,10 +1402,6 @@ dialog::backdrop {
   }
   :root:lang(en) .pin .label {
     font-size: 12px;
-  }
-  :root:lang(en) .bridge {
-    font-size: 10px;
-    min-height: 24px;
   }
   nav a {
     border: none;
