@@ -4,7 +4,13 @@
 
 **[打开地图](https://github-qixi.github.io/lgx-route-studio/)** · [问路](https://github-qixi.github.io/lgx-route-studio/#ask) · [封桥绕行](https://github-qixi.github.io/lgx-route-studio/#from=station&to=museum&mode=free&closed=sun-bridge) · [English](README.en.md)
 
-[![栖川步行地图。实线沿晴川桥避开台阶，虚线经石阶桥，左侧列出距离、时间和步行路段。](docs/qichuan.png)](https://github-qixi.github.io/lgx-route-studio/)
+<p><a href="https://github-qixi.github.io/lgx-route-studio/">
+  <picture>
+    <source media="(max-width: 479px)" srcset="./docs/qichuan-phone.png">
+    <source media="(max-width: 1119px)" srcset="./docs/qichuan-tablet.png">
+    <img src="./docs/qichuan.png" width="100%" alt="栖川步行地图。南站到美术馆，虚线经过 36 级台阶，全程 1,140 米。蓝色实线避开台阶，全程 1,440 米。">
+  </picture>
+</a></p>
 
 `lgx-route-studio` 是一套 TypeScript 全栈应用，前端用 React 和 SVG 绘图，本地服务用 Hono 和 SQLite 管理收藏。示例城市采用虚构数据，距离来自路段权重，时间按每分钟 80 米估算。地图只用于演示。
 
@@ -87,7 +93,7 @@ npm run capture
 
 可选的 `npm run e2e:cross` 会增测 Firefox 和 WebKit，先执行 `npx playwright install firefox webkit`。详见[小屏地图点选示例](docs/map-labels.md)。
 
-构建后，`npm run capture` 会临时启动预览服务，更新中英文截图。本机已装 Chrome 时可将 `PLAYWRIGHT_CHANNEL` 设为 `chrome`。配置 `LGX_ROUTE_AGENT` 后，`npm test` 会额外运行从 Node 到 Go 的跨进程测试。
+构建后，`npm run capture` 会临时启动预览服务，更新桌面、平板和手机三种尺寸的中英文截图。本机已装 Chrome 时可将 `PLAYWRIGHT_CHANNEL` 设为 `chrome`。配置 `LGX_ROUTE_AGENT` 后，`npm test` 会额外运行从 Node 到 Go 的跨进程测试。
 
 `npm run e2e` 默认启动独立的静态预览。将 `STUDIO_TEST_MODE` 设为 `local` 可测试 Hono 服务，设为 `agent` 可测试完整链路（需同时配置 `LGX_ROUTE_AGENT`）。这两种方式使用临时内存数据库，运行结束后自动关闭服务。也可只设置 `STUDIO_TEST_URL` 复核已部署的测试实例。测试会增删示例收藏，请勿指向存有个人收藏的服务。
 

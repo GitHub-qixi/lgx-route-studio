@@ -4,7 +4,13 @@ How far would you walk to avoid 36 steps? In this fictional city, the detour fro
 
 **[Open the map](https://github-qixi.github.io/lgx-route-studio/?lang=en)** · [Ask about a park](https://github-qixi.github.io/lgx-route-studio/?lang=en#ask) · [Close Sun Bridge](https://github-qixi.github.io/lgx-route-studio/?lang=en#from=station&to=museum&mode=free&closed=sun-bridge) · [中文](README.md)
 
-[![Two routes across the river in Qichuan](docs/qichuan-en.png)](https://github-qixi.github.io/lgx-route-studio/?lang=en)
+<p><a href="https://github-qixi.github.io/lgx-route-studio/?lang=en">
+  <picture>
+    <source media="(max-width: 479px)" srcset="./docs/qichuan-phone-en.png">
+    <source media="(max-width: 1119px)" srcset="./docs/qichuan-tablet-en.png">
+    <img src="./docs/qichuan-en.png" width="100%" alt="Qichuan walking map. From South Station to Art Museum, the dashed route has 36 steps in 1,140 m. The solid route avoids them in 1,440 m.">
+  </picture>
+</a></p>
 
 Click a landmark to change the endpoints, or a bridge to close it. Compare **Shortest** and **Step-free**. The solid blue line is the selected itinerary. The dashed line shows the alternative. Use **Trace** to inspect, export or import a trace.
 
@@ -52,6 +58,6 @@ npm run capture
 
 For Firefox and WebKit coverage alongside Chromium, run `npx playwright install firefox webkit` and then `npm run e2e:cross`. See the [phone example](docs/map-labels.md#why-did-tapping-a-park-close-a-bridge).
 
-The Node-to-MCP integration test runs when `LGX_ROUTE_AGENT` is set. After a build, `npm run capture` starts a temporary preview to update both screenshots. Browser tests cover both languages, desktop and mobile layouts, closures, playback, favorites, trace validation and accessibility. Set `STUDIO_TEST_MODE` to `local` for Hono or `agent` for the Python/MCP stack with `LGX_ROUTE_AGENT` configured. Playwright starts and stops the server with a disposable in-memory SQLite database. To test a separate deployment, set only `STUDIO_TEST_URL`. These tests add and remove a sample favorite.
+The Node-to-MCP integration test runs when `LGX_ROUTE_AGENT` is set. After a build, `npm run capture` starts a temporary preview and refreshes the desktop, tablet and phone screenshots in both languages. Browser tests cover both languages, desktop and mobile layouts, closures, playback, favorites, trace validation and accessibility. Set `STUDIO_TEST_MODE` to `local` for Hono or `agent` for the Python/MCP stack with `LGX_ROUTE_AGENT` configured. Playwright starts and stops the server with a disposable in-memory SQLite database. To test a separate deployment, set only `STUDIO_TEST_URL`. These tests add and remove a sample favorite.
 
 Original code and map illustrations use [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for upstream credits.
