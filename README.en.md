@@ -27,6 +27,16 @@ npm run dev
 
 For the local Hono server and SQLite favorites, run `npm run build` followed by `npm start`. Open [localhost](http://127.0.0.1:4174/?lang=en). Set `LGX_ROUTE_AGENT` to the [Python agent](https://github.com/GitHub-qixi/lgx-route-agent) executable and `LGX_ROUTE_MCP` to the Go executable to run an actual stdio MCP session for each query. The server binds to loopback.
 
+To try the full stack with Python 3.11+ and [uv](https://docs.astral.sh/uv/), stop any existing local server and run the following after building. Ensure the Go and uv binary directories are on PATH.
+
+```sh
+go install github.com/GitHub-qixi/lgx-route-mcp@v0.2.1
+uv tool install git+https://github.com/GitHub-qixi/lgx-route-agent@v0.3.0
+LGX_ROUTE_AGENT=lgx-route-agent npm start
+```
+
+On Windows, set `$env:LGX_ROUTE_AGENT = "lgx-route-agent"` in PowerShell, then run `npm start`. You can point `LGX_ROUTE_MCP` at the extracted [Windows x64 server](https://github.com/GitHub-qixi/lgx-route-mcp/releases/tag/v0.2.1). The [agent’s quick start](https://github.com/GitHub-qixi/lgx-route-agent/blob/main/README.en.md) explains how to open a resolved trip with `--map-link` or inspect the original trace with `--output walk.json`.
+
 ## Tests
 
 ```sh

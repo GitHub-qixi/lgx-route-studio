@@ -15,7 +15,7 @@
 - 点地图上的地点设置起终点或途经点。点击桥名模拟封闭，再点一次恢复通行。
 - 在「最短路线」与「避开台阶」之间切换。实线代表当前选择，虚线代表对照路线。点击路线详情里的路段，地图会高亮对应位置。
 - 将终点换成观景台，观察无台阶路线不可达时的处理。可以[直接打开这个案例](https://github-qixi.github.io/lgx-route-studio/#from=station&to=deck&mode=free)。
-- 在「调用记录」中查看每一步，导出 JSON 或导入 [Python Agent 的实际记录](https://github.com/GitHub-qixi/lgx-route-agent/blob/v0.2.0/examples/station.json)。导入时自动校验地点、路径、距离和台阶。点击「复算」可再用 Go WebAssembly 实时核对。
+- 在「调用记录」中查看每一步，导出 JSON 或导入 [Python Agent 的实际记录](https://github.com/GitHub-qixi/lgx-route-agent/blob/v0.3.0/examples/station.json)。导入时自动校验地点、路径、距离和台阶。点击「复算」可再用 Go WebAssembly 实时核对。
 - 聚焦地图后用 `+`、`-` 和方向键缩放平移。地点和封路也能通过表单操作。分享链接只含路线参数和可选的语言标记。
 
 ## 三种运行方式
@@ -50,13 +50,15 @@ npm run build
 npm start
 ```
 
-如需接入真实 MCP，先将 Go 程序放入 PATH，再安装 Python Agent。在 Bash 中可以这样启动。
+如需接入真实 MCP，安装 Python 3.11+ 和 [uv](https://docs.astral.sh/uv/)，将 Go 和 uv 的可执行目录加入 PATH。构建完成后，停止上面的服务，再从 Bash 启动。
 
 ```sh
-go install github.com/GitHub-qixi/lgx-route-mcp@v0.2.0
-uv tool install git+https://github.com/GitHub-qixi/lgx-route-agent@v0.2.0
+go install github.com/GitHub-qixi/lgx-route-mcp@v0.2.1
+uv tool install git+https://github.com/GitHub-qixi/lgx-route-agent@v0.3.0
 LGX_ROUTE_AGENT=lgx-route-agent npm start
 ```
+
+[Windows x64 便携包](https://github.com/GitHub-qixi/lgx-route-mcp/releases/tag/v0.2.1)也可以作为本机 MCP 服务。设好程序路径后，运行 `lgx-route-agent "公园到美术馆，避开台阶" --choose willow --map-link` 可以直接生成[网页版路线](https://github-qixi.github.io/lgx-route-studio/#from=willow&to=museum&mode=free)。要看原始工具调用，用 `--output walk.json` 保存，在「调用记录」中导入。
 
 在 PowerShell 中使用 `$env:LGX_ROUTE_AGENT = "lgx-route-agent"` 后运行 `npm start`。如果程序不在 PATH，用 `LGX_ROUTE_AGENT` 和 `LGX_ROUTE_MCP` 分别指定可执行文件的绝对路径。服务只监听回环地址。收藏只保存路线参数，最多保留 20 条。
 
