@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Bookmark,
@@ -22,9 +22,27 @@ import { RouteForm, Itinerary } from "./Itinerary";
 import { Calls, Dialog, Saved } from "./Panels";
 import { Ask } from "./Ask";
 import type { Resolved } from "./question";
+import { Chinese, English, Locale, importError, type Phrase } from "./locale";
 import "./style.css";
 
 function App() {
+  const [en, setEnglish] = useState(
+    () => new URLSearchParams(location.search).get("lang") === "en",
+  );
+  const locale = en ? English : Chinese;
+  const { t } = locale;
+  function switchLanguage() {
+    const url = new URL(location.href);
+    if (en) url.searchParams.delete("lang");
+    else url.searchParams.set("lang", "en");
+    history.replaceState(null, "", url);
+    setEnglish(!en);
+    say("");
+  }
+  useLayoutEffect(() => {
+    document.documentElement.lang = en ? "en" : "zh-CN";
+    document.title = t("栖川步行地图") + " · qixi";
+  }, [en, t]);
   const [trace, setTrace] = useState(sample);
   const [draft, setDraft] = useState(sample.request);
   const [free, setFree] = useState(sample.request.stepFree);
@@ -34,8 +52,8 @@ function App() {
   >();
   const retry = useRef<Resolved | undefined>(undefined);
   const [busy, setBusy] = useState(false);
-  const [message, say] = useState("");
-  const [problem, fail] = useState("");
+  const [message, say] = useState<Phrase | "">("");
+  const [problem, fail] = useState<"" | "agent" | "map">("");
   const [items, setItems] = useState<Request[]>([]);
   const [focus, setFocus] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -50,11 +68,11 @@ function App() {
     setPlaying(false);
     setFocus(i);
   }
-  function finish(t: Trace, origin: "example" | "imported" | "computed") {
+  function finish(result: Trace, origin: "example" | "imported" | "computed") {
     retry.current = undefined;
-    setTrace(t);
-    setDraft(t.request);
-    setFree(t.request.stepFree);
+    setTrace(result);
+    setDraft(result.request);
+    setFree(result.request.stepFree);
     setImported(origin === "imported");
     highlight(null);
     fail("");
@@ -93,11 +111,7 @@ function App() {
     } catch {
       if (token !== generation.current) return;
       setBusy(false);
-      fail(
-        mode === "agent" && !useBrowser
-          ? "本机 Agent 未响应，可用浏览器计算。"
-          : "地图引擎暂时不可用，请检查网络后重试。",
-      );
+      fail(mode === "agent" && !useBrowser ? "agent" : "map");
     }
   }
   function choose(pref: boolean) {
@@ -117,7 +131,11 @@ function App() {
       say("无法保存，请检查本机存储权限。");
     }
   }
-  const link = location.origin + location.pathname + toHash(choice);
+  const link =
+    location.origin +
+    location.pathname +
+    (en ? "?lang=en" : "") +
+    toHash(choice);
   async function share() {
     try {
       await navigator.clipboard.writeText(link);
@@ -139,7 +157,7 @@ function App() {
     } catch (e) {
       if (token === generation.current) {
         setBusy(false);
-        say(e instanceof Error ? e.message : "无法导入该记录。");
+        say(importError(e));
       }
     }
   }
@@ -181,29 +199,40 @@ function App() {
   }, [playing, focus, count]);
 
   return (
-    <>
+    <Locale.Provider value={locale}>
       <header className="bar">
         <div className="wordmark">
           <img src="./icon.svg" width="36" height="36" alt="" />
-          栖川步行地图
+          <span>{t("栖川步行地图")}</span>
+          <span>{en ? "Qichuan" : "栖川地图"}</span>
         </div>
-        <nav aria-label="路线工具">
+        <nav aria-label={t("路线工具")}>
           <button onClick={() => setPanel("saved")}>
             <Bookmark />
-            收藏{items.length > 0 ? " (" + items.length + ")" : ""}
+            {t("收藏")}
+            {items.length > 0 ? " (" + items.length + ")" : ""}
           </button>
           <button onClick={() => setPanel("calls")}>
             <ListTree />
-            调用记录
+            {t("调用记录")}
+          </button>
+          <button
+            className="language"
+            lang={en ? "zh-CN" : "en"}
+            aria-label={en ? "中文 · 切换到中文" : "EN · Switch to English"}
+            title={en ? "切换到中文" : "Switch to English"}
+            onClick={switchLanguage}
+          >
+            {en ? "中文" : "EN"}
           </button>
           <a
             href="https://github.com/GitHub-qixi/lgx-route-studio"
             rel="noopener noreferrer"
             target="_blank"
-            aria-label="查看 GitHub 源码"
+            aria-label={t("查看 GitHub 源码")}
           >
             <span>GitHub</span>
-            <span>源码</span>
+            <span>{t("源码")}</span>
             <ArrowUpRight />
           </a>
         </nav>
@@ -219,17 +248,21 @@ function App() {
           <div className="output" aria-busy={busy}>
             {problem ? (
               <div className="error" role="alert">
-                <p>{problem}</p>
+                <p>
+                  {problem === "agent"
+                    ? t("本机 Agent 未响应，可用浏览器计算。")
+                    : t("地图引擎暂时不可用，请检查网络后重试。")}
+                </p>
                 <button
                   onClick={() => void calculate(draft, false, retry.current)}
                 >
-                  重试
+                  {t("重试")}
                 </button>
                 {mode === "agent" && (
                   <button
                     onClick={() => void calculate(draft, true, retry.current)}
                   >
-                    浏览器计算
+                    {t("浏览器计算")}
                   </button>
                 )}
                 <button
@@ -238,7 +271,7 @@ function App() {
                     setDraft(choice);
                   }}
                 >
-                  还原设置
+                  {t("还原设置")}
                 </button>
               </div>
             ) : (
@@ -264,7 +297,7 @@ function App() {
             )}
           </div>
         </div>
-        <section className="canvas" aria-label="路线图">
+        <section className="canvas" aria-label={t("路线图")}>
           <WalkingMap
             trace={trace}
             free={free}
@@ -274,7 +307,7 @@ function App() {
           {busy && (
             <div role="status" className="loading">
               <LoaderCircle size={18} />
-              正在计算路线…
+              {t("正在计算路线…")}
             </div>
           )}
         </section>
@@ -284,7 +317,7 @@ function App() {
         ref={file}
         accept=".json,application/json"
         hidden
-        aria-label="导入栖川记录"
+        aria-label={t("导入栖川记录")}
         onChange={(e) => {
           const f = e.target.files?.[0];
           if (f) void readFile(f);
@@ -295,12 +328,12 @@ function App() {
         <Dialog
           title={
             panel === "ask" || panel === "parks"
-              ? "问路"
+              ? t("问路")
               : panel === "saved"
-                ? "收藏的路线"
+                ? t("收藏的路线")
                 : panel === "calls"
-                  ? "调用记录"
-                  : "分享路线"
+                  ? t("调用记录")
+                  : t("分享路线")
           }
           close={() => {
             if (panel === "parks") address();
@@ -331,7 +364,7 @@ function App() {
             />
           ) : (
             <label className="share-link">
-              复制下方链接
+              {t("复制下方链接")}
               <input readOnly onFocus={(e) => e.target.select()} value={link} />
             </label>
           )}
@@ -339,13 +372,13 @@ function App() {
       )}
       {message && (
         <div className="toast" role="status">
-          {message}
-          <button aria-label="关闭提示" onClick={() => say("")}>
+          {t(message)}
+          <button aria-label={t("关闭提示")} onClick={() => say("")}>
             <X size={16} />
           </button>
         </div>
       )}
-    </>
+    </Locale.Provider>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);

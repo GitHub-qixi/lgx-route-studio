@@ -8,9 +8,6 @@ export type Edge = (typeof city.edges)[number];
 export const bridges = city.edges.filter((e) => e.id.endsWith("-bridge"));
 export const places = new Map(city.places.map((p) => [p.id, p]));
 export const edges = new Map(city.edges.map((e) => [e.id, e]));
-export const placeName = (id: string) => places.get(id)?.name ?? id;
-export const distance = (meters: number) =>
-  meters.toLocaleString("zh-CN") + " 米";
 export const walkMinutes = (meters: number) => Math.ceil(meters / 80);
 
 const placeId = z.string().refine((id) => places.has(id));
@@ -86,8 +83,6 @@ export const same = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);
 export const selected = (t: Trace, free = t.request.stepFree) =>
   free ? t.routes.stepFree : t.routes.shortest;
-export const routeTitle = (q: Request) =>
-  [q.from, ...(q.via ? [q.via] : []), q.to].map(placeName).join(" → ");
 
 function checkRoute(r: Route, q: Request) {
   if (!r.found)

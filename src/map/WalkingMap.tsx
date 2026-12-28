@@ -15,6 +15,7 @@ import {
   type Request,
   type Route,
 } from "../domain";
+import { useLocale } from "../locale";
 import { City, line, geometry } from "./City";
 
 type Props = {
@@ -108,6 +109,7 @@ function useSize() {
 }
 
 export function WalkingMap({ trace, free, focus, change }: Props) {
+  const { t, en, placeName, roadName } = useLocale();
   const { ref, w, h } = useSize();
   const [view, setView] = useState<View>(home);
   const [showAlt, toggleAlt] = useState(true);
@@ -187,9 +189,12 @@ export function WalkingMap({ trace, free, focus, change }: Props) {
     <div
       ref={ref}
       className={"map" + (view.zoom > 1 ? " zoomed" : "")}
+      data-compact={compact}
       role="region"
       tabIndex={0}
-      aria-label="栖川示意地图，按加减键缩放，方向键平移，选择地标可修改路线"
+      aria-label={t(
+        "栖川示意地图，按加减键缩放，方向键平移，选择地标可修改路线",
+      )}
       onPointerDown={start}
       onPointerMove={drag}
       onPointerUp={stop}
@@ -252,6 +257,8 @@ export function WalkingMap({ trace, free, focus, change }: Props) {
               : p.id === q.via
                 ? "经"
                 : null;
+        const marker =
+          en && pin ? { 起: "A", 终: "B", 经: "V", 返: "↻" }[pin] : pin;
         const active = current.stops.includes(p.id);
         const hidden =
           compact &&
@@ -270,29 +277,38 @@ export function WalkingMap({ trace, free, focus, change }: Props) {
             onClick={() =>
               setPick((value) => (value === p.id ? undefined : p.id))
             }
-            aria-label={"地点 " + (pin ? pin + " " : "") + p.name}
+            aria-label={
+              t("地点 ") + (marker ? marker + " " : "") + placeName(p.id)
+            }
             aria-expanded={pick === p.id}
             aria-description={
               pin === "返"
-                ? "往返起点"
+                ? t("往返起点")
                 : pin === "起"
-                  ? "起点"
+                  ? t("起点")
                   : pin === "终"
-                    ? "终点"
+                    ? t("终点")
                     : pin === "经"
-                      ? "途经点"
+                      ? t("途经点")
                       : undefined
             }
             style={{ left: x, top: y }}
-            title={p.name}
+            title={placeName(p.id)}
           >
-            <span className="dot">{pin}</span>
-            {!hidden && <span className="label">{p.name}</span>}
+            <span className="dot">{marker}</span>{" "}
+            {!hidden && <span className="label">{placeName(p.id)}</span>}
           </button>
         );
       })}
       {bridges.map((e) => {
         const closed = q.closed.includes(e.id);
+        const action = en
+          ? closed
+            ? "Reopen"
+            : "Close"
+          : closed
+            ? "恢复通行"
+            : "模拟封闭";
         const x = dx + (e.id === "sun-bridge" ? 472 : 478) * s;
         const y =
           dy +
@@ -305,20 +321,29 @@ export function WalkingMap({ trace, free, focus, change }: Props) {
           <button
             key={e.id}
             style={{ left: x, top: y }}
+            data-bridge={e.id}
             className={"bridge" + (closed ? " closed" : "")}
-            title={(closed ? "恢复通行" : "模拟封闭") + e.name}
-            aria-label={(closed ? "恢复通行 " : "模拟封闭 ") + e.name}
+            title={action + (en ? " " : "") + roadName(e.id)}
+            aria-label={
+              closed
+                ? roadName(e.id) +
+                  " " +
+                  t("已封闭") +
+                  (en ? ". " : "，") +
+                  action
+                : action + " " + roadName(e.id)
+            }
             onClick={() => closeBridge(e.id)}
           >
-            {closed && <Lock size={12} />} {e.name}
-            {closed && <span>已封闭</span>}
+            {closed && <Lock size={12} />} {roadName(e.id)}
+            {closed && <span> {t("已封闭")}</span>}
           </button>
         );
       })}
       {point && (
         <div
           role="group"
-          aria-label="设置地点"
+          aria-label={t("设置地点")}
           className="map-popup"
           style={{
             left: clamp(dx + point.x * s, 121, w - 121),
@@ -326,17 +351,20 @@ export function WalkingMap({ trace, free, focus, change }: Props) {
           }}
         >
           <div>
-            <strong>{point.name}</strong>
-            <button aria-label="关闭地点" onClick={() => setPick(undefined)}>
+            <strong>{placeName(point.id)}</strong>
+            <button
+              aria-label={t("关闭地点")}
+              onClick={() => setPick(undefined)}
+            >
               <X size={17} />
             </button>
           </div>
           <div>
             {(
               [
-                ["from", "设为起点"],
-                ["via", "途经这里"],
-                ["to", "设为终点"],
+                ["from", t("设为起点")],
+                ["via", t("途经这里")],
+                ["to", t("设为终点")],
               ] as const
             ).map(([key, label]) => (
               <button
@@ -353,7 +381,7 @@ export function WalkingMap({ trace, free, focus, change }: Props) {
           </div>
         </div>
       )}
-      <span className="map-credit">栖川 · 虚构路网</span>
+      <span className="map-credit">{t("栖川 · 虚构路网")}</span>
       {canCompare && (
         <button
           className="compare-toggle"
@@ -361,29 +389,29 @@ export function WalkingMap({ trace, free, focus, change }: Props) {
           onClick={() => toggleAlt(!showAlt)}
         >
           {showAlt ? <Eye size={16} /> : <EyeOff size={16} />}{" "}
-          {showAlt ? "隐藏对照" : "显示对照"}
+          {showAlt ? t("隐藏对照") : t("显示对照")}
         </button>
       )}
       <div className="map-tools">
         <button
-          aria-label="放大"
-          title="放大"
+          aria-label={t("放大")}
+          title={t("放大")}
           disabled={view.zoom >= 3.4}
           onClick={() => zoomBy(0.5)}
         >
           <Plus />
         </button>
         <button
-          aria-label="缩小"
-          title="缩小"
+          aria-label={t("缩小")}
+          title={t("缩小")}
           disabled={view.zoom <= 1}
           onClick={() => zoomBy(-0.5)}
         >
           <Minus />
         </button>
         <button
-          aria-label="全图"
-          title="全图"
+          aria-label={t("全图")}
+          title={t("全图")}
           onClick={() => {
             setView(home);
             setPick(undefined);
@@ -395,11 +423,11 @@ export function WalkingMap({ trace, free, focus, change }: Props) {
       {current.found && (
         <div className="legend" aria-hidden="true">
           <span className="solid" />
-          {free ? "避开台阶" : "最短路线"}
+          {free ? t("避开台阶") : t("最短路线")}
           {canCompare && showAlt && (
             <>
               <span className="dashed" />
-              {free ? "最短路线" : "避开台阶"}
+              {free ? t("最短路线") : t("避开台阶")}
             </>
           )}
         </div>

@@ -109,6 +109,27 @@ nav,
   gap: 12px;
   letter-spacing: 0.01em;
 }
+.wordmark span + span {
+  display: none;
+}
+nav .language {
+  font:
+    600 13px/1.2 system-ui,
+    sans-serif;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px;
+  color: var(--teal);
+}
+:root:lang(en) {
+  font-family: system-ui, sans-serif;
+}
+:root:lang(en) .options {
+  gap: 12px;
+}
+:root:lang(en) .closures > div button {
+  padding-inline: 5px;
+}
 nav {
   gap: 10px;
   font-size: 14px;
@@ -674,6 +695,13 @@ h1 svg {
   font-weight: 600;
   box-shadow: var(--shadow);
 }
+/* The middle bridge bends toward East Square. Leave room to tap both. */
+.map[data-compact="true"] .bridge[data-bridge="stone-bridge"] {
+  transform: translate(-50%, calc(-100% - 17px));
+}
+.map[data-compact="true"] .bridge.closed span {
+  display: none;
+}
 .bridge.closed {
   color: #a5412b;
   background: #fff4ed;
@@ -1182,7 +1210,7 @@ dialog::backdrop {
     height: 39px;
   }
   .via-field:before {
-    content: "途经";
+    content: attr(data-label);
     align-self: center;
     font-size: 13px;
     color: var(--muted);
@@ -1313,6 +1341,35 @@ dialog::backdrop {
   }
 }
 @media (max-width: 540px) {
+  .wordmark span:first-of-type {
+    display: none;
+  }
+  .wordmark span + span {
+    display: inline;
+  }
+  nav {
+    gap: 3px;
+  }
+  nav .language {
+    min-width: 30px;
+    padding-inline: 2px;
+    font-size: 12px;
+  }
+  :root:lang(en) .field select {
+    font-size: 13px;
+    padding-left: 0;
+  }
+  :root:lang(en) .field {
+    gap: 4px;
+    padding-inline: 5px;
+  }
+  :root:lang(en) .pin .label {
+    font-size: 12px;
+  }
+  :root:lang(en) .bridge {
+    font-size: 10px;
+    min-height: 24px;
+  }
   nav a {
     border: none;
     font-size: 13px;
@@ -1397,6 +1454,46 @@ dialog::backdrop {
   }
   .options svg {
     width: 12px;
+  }
+}
+@media (max-width: 420px) {
+  nav button:not(.language) svg {
+    display: none;
+  }
+  :root:lang(en) .options {
+    gap: 7px;
+  }
+}
+@media (max-width: 359px) {
+  .file-actions {
+    gap: 7px;
+  }
+  .file-actions button {
+    font-size: 13px;
+    gap: 4px;
+    padding-inline: 5px;
+  }
+  :root:lang(en) .field select {
+    font-size: 12px;
+    padding-right: 12px;
+  }
+  :root:lang(en) .field > svg {
+    width: 12px;
+    right: 4px;
+  }
+  :root:lang(en) .options svg {
+    display: none;
+  }
+  :root:lang(en) .field-dot {
+    height: 9px;
+    width: 9px;
+  }
+  :root:lang(en) .field {
+    grid-template-columns: 9px 1fr;
+  }
+  .wordmark {
+    font-size: 14px;
+    gap: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

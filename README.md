@@ -2,7 +2,7 @@
 
 从南站到美术馆，避开 36 级台阶要多走 300 米。试着封闭晴川桥，看看下一个可行的方案。
 
-**[打开地图](https://github-qixi.github.io/lgx-route-studio/)** · [试试问路](https://github-qixi.github.io/lgx-route-studio/#ask) · [封桥绕行](https://github-qixi.github.io/lgx-route-studio/#from=station&to=museum&mode=free&closed=sun-bridge) · [English](README.en.md)
+**[打开地图](https://github-qixi.github.io/lgx-route-studio/)** · [问路](https://github-qixi.github.io/lgx-route-studio/#ask) · [封桥绕行](https://github-qixi.github.io/lgx-route-studio/#from=station&to=museum&mode=free&closed=sun-bridge) · [English](README.en.md)
 
 [![栖川步行地图。实线沿晴川桥避开台阶，虚线经石阶桥，左侧列出距离、时间和步行路段。](docs/qichuan.png)](https://github-qixi.github.io/lgx-route-studio/)
 
@@ -10,12 +10,13 @@
 
 ## 可以试什么
 
+- 通过右上角「EN」切换到[英文地图](https://github-qixi.github.io/lgx-route-studio/?lang=en)。路线、调用记录和封路条件都保留，分享链接会带上语言。
 - 点击「问路」，输入“公园到美术馆，避开台阶”。两个公园分居河两岸，程序会先问你从哪一处出发。选柳堤公园是 755 米，选滨江公园是 680 米。
 - 点地图上的地点设置起终点或途经点。点击桥名模拟封闭，再点一次恢复通行。
 - 在「最短路线」与「避开台阶」之间切换。实线代表当前选择，虚线代表对照路线。点击路线详情里的路段，地图会高亮对应位置。
 - 将终点换成观景台，观察无台阶路线不可达时的处理。可以[直接打开这个案例](https://github-qixi.github.io/lgx-route-studio/#from=station&to=deck&mode=free)。
 - 在「调用记录」中查看每一步，导出 JSON 或导入 [Python Agent 的实际记录](https://github.com/GitHub-qixi/lgx-route-agent/blob/v0.2.0/examples/station.json)。导入时自动校验地点、路径、距离和台阶。点击「复算」可再用 Go WebAssembly 实时核对。
-- 聚焦地图后用 `+`、`-` 和方向键缩放平移。地点和封路也能通过表单操作。分享链接只包含路线参数。
+- 聚焦地图后用 `+`、`-` 和方向键缩放平移。地点和封路也能通过表单操作。分享链接只含路线参数和可选的语言标记。
 
 ## 三种运行方式
 
@@ -29,7 +30,9 @@
 
 构建时用 Go 引擎生成 4,096 条路线和 617 个地名片段的查询结果。页面加载完毕后，普通问路和封桥可断网操作。点击「复算」，或导入封闭普通街道的路线时，浏览器才按需加载完整算路引擎。[首个查询的性能对照](docs/first-query.md)介绍了模拟慢网测试和结果校验。
 
-「问路」用[有限的中英文句式](src/question.ts)识别起终点、一个途经点和台阶偏好。已有封路条件会保留。浏览器先在本机查找地名，有多个候选时暂停，确认后再继续。在 Agent 模式中，Node 把地名与选择送给本机 Python 进程，通过 MCP 再次核对并规划。导出的记录中有查询用的地名，分享链接和收藏只保留路线参数。
+「问路」用[有限的中英文句式](src/question.ts)识别起终点、一个途经点和台阶偏好。已有封路条件会保留。浏览器先在本机查找地名，有多个候选时暂停，确认后再继续。在 Agent 模式中，Node 把地名与选择送给本机 Python 进程，通过 MCP 再次核对并规划。导出的记录中有查询用的地名，分享链接和收藏均不包含问路原文。
+
+问路框里的 `park` 会先查两座公园，确认后再查选中的 ID。路线参数里的 `park` 已经是滨江公园的编号，打开旧链接时无需追问。[双语测试](tests/locale.test.ts)核对所有地名都能找到对应地点。
 
 ## 本地运行
 
@@ -76,9 +79,10 @@ npm run build
 npx playwright install chromium
 npm run e2e
 npm run measure
+npm run capture
 ```
 
-本机已装 Chrome 时可将 `PLAYWRIGHT_CHANNEL` 设为 `chrome`。配置 `LGX_ROUTE_AGENT` 后，`npm test` 会额外运行从 Node 到 Go 的跨进程测试。
+构建后，`npm run capture` 会临时启动预览服务，更新中英文截图。本机已装 Chrome 时可将 `PLAYWRIGHT_CHANNEL` 设为 `chrome`。配置 `LGX_ROUTE_AGENT` 后，`npm test` 会额外运行从 Node 到 Go 的跨进程测试。
 
 `npm run e2e` 默认启动独立的静态预览。将 `STUDIO_TEST_MODE` 设为 `local` 可测试 Hono 服务，设为 `agent` 可测试完整链路（需同时配置 `LGX_ROUTE_AGENT`）。这两种方式使用临时内存数据库，运行结束后自动关闭服务。也可只设置 `STUDIO_TEST_URL` 复核已部署的测试实例。测试会增删示例收藏，请勿指向存有个人收藏的服务。
 
