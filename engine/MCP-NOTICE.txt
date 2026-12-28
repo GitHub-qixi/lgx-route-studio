@@ -1,0 +1,10 @@
+lgx-route-mcp
+Copyright 2026 qixi (GitHub-qixi)
+
+The server bootstrap in main.go is adapted from the Go MCP SDK's hello example.
+Copyright 2025 The Go MCP SDK Authors. All rights reserved.
+https://github.com/modelcontextprotocol/go-sdk/blob/940bcd1b4a9cd1354b2f33b93fe6f7b94b324e78/examples/server/hello/main.go
+
+This version adds a walking graph, local CLI, typed tools, filters and route queries.
+The complete upstream licensing notice is in third_party/go-sdk.LICENSE.
+Original contributions in this repository are licensed under Apache-2.0.
