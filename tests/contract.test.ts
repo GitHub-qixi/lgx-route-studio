@@ -23,7 +23,11 @@ test("forged geometry and trace changes never reach the renderer", () => {
     (t: typeof sample) => t.request.closed.push("stone-bridge"),
     (t: typeof sample) => (t.request.to = "missing"),
     (t: typeof sample) => t.events.reverse(),
-    (t: typeof sample) => (t.source = "wasm"),
+    (t: typeof sample) => {
+      const first = t.events[0];
+      if (first.name === "search_places")
+        first.result.places.push(first.result.places[0]);
+    },
   ]) {
     const t = structuredClone(sample);
     mutate(t);

@@ -39,6 +39,18 @@ test("favorite add, deduplication, retention and removal", async () => {
 test("accepts valid same-origin planning requests only", async () => {
   const { db, post } = setup();
   assert.equal((await post("plan", sample.request)).status, 200);
+  const ask = { from: "公园", to: "美术馆", choices: ["willow"] };
+  for (const invalid of [
+    { ...ask, via: "garden" },
+    { ...ask, choices: ["xxx"] },
+    { ...ask, model: "model" },
+    { ...ask, from: "--help\nexit" },
+  ]) {
+    assert.equal(
+      (await post("plan", { ...sample.request, ask: invalid })).status,
+      400,
+    );
+  }
   assert.equal(
     (await post("plan", { ...sample.request, to: "bad" })).status,
     400,
@@ -70,5 +82,18 @@ test(
     assert.deepEqual(result.routes, sample.routes);
     const unreachable = await plan({ ...sample.request, to: "deck" });
     assert.equal(unreachable.routes.stepFree.found, false);
+    const req = { ...sample.request, from: "willow" };
+    const ask = { from: "公园", to: "美术馆", choices: ["willow"] };
+    const clarified = await plan(req, ask);
+    assert.equal(clarified.events.length, 5);
+    assert.equal(clarified.routes.stepFree.meters, 755);
+    await assert.rejects(
+      plan({ ...req, from: "park" }, ask),
+      /Unexpected result/,
+    );
+    await assert.rejects(
+      plan(req, { ...ask, choices: ["museum"] }),
+      /Agent process failed/,
+    );
   },
 );

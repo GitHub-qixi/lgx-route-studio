@@ -2,10 +2,14 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import { requestSchema } from "../src/domain.ts";
+import { questionSchema } from "../src/question.ts";
 import type { Favorites } from "./store.ts";
 import type { Planner } from "./agent.ts";
 
 const editSchema = z.strictObject({ query: requestSchema, saved: z.boolean() });
+const planSchema = requestSchema
+  .extend({ ask: questionSchema.optional() })
+  .refine((q) => !q.ask || Boolean(q.ask.via) === Boolean(q.via));
 
 export function createApp(db: Favorites, plan?: Planner) {
   const app = new Hono();
@@ -43,14 +47,14 @@ export function createApp(db: Favorites, plan?: Planner) {
   });
   app.post("/api/plan", async (c) => {
     if (!plan) return c.json({ error: "本机未配置 Python Agent" }, 503);
-    const query = requestSchema.safeParse(await c.req.json().catch(() => null));
+    const query = planSchema.safeParse(await c.req.json().catch(() => null));
     if (!query.success) return c.json({ error: "请检查路段和地点" }, 400);
     if (running >= 3) return c.json({ error: "规划中，请稍后重试" }, 429);
     running++;
     try {
-      const q = query.data;
+      const { ask, ...q } = query.data;
       q.closed.sort();
-      return c.json(await plan(q));
+      return c.json(await plan(q, ask));
     } catch {
       return c.json(
         { error: "无法从本机 Agent 取得路线，请检查程序路径和版本。" },

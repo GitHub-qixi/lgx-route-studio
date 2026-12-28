@@ -1078,6 +1078,9 @@ dialog::backdrop {
   .trip {
     order: 1;
     padding: 12px 17px 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
   }
   .trip h1 {
     position: absolute;
@@ -1090,12 +1093,13 @@ dialog::backdrop {
     display: none;
   }
   .section-title {
-    position: absolute;
-    right: 17px;
-    margin-top: 56px;
-    z-index: 3;
+    display: contents;
+  }
+  .reset {
+    grid-area: 2 / 2;
   }
   .fields {
+    grid-area: 1 / 1 / 2 / -1;
     margin: 0;
     display: block;
     position: relative;
@@ -1167,12 +1171,14 @@ dialog::backdrop {
   .via-field button {
     display: none;
   }
-  .trip:has(.via-field) .section-title {
-    margin-top: 105px;
+  .closures {
+    grid-column: 1 / -1;
   }
   .options {
+    grid-area: 2 / 1;
+    flex-wrap: wrap;
     margin: 4px 0;
-    gap: 18px;
+    gap: 2px 17px;
   }
   .canvas {
     order: 2;
@@ -1334,7 +1340,7 @@ dialog::backdrop {
     font-size: 11px;
   }
   .options {
-    gap: 10px;
+    gap: 2px 10px;
   }
   .options button,
   .via-select,
@@ -1368,9 +1374,9 @@ dialog::backdrop {
     padding-inline: 7px;
   }
   .options {
-    gap: 9px;
+    gap: 2px 9px;
   }
-  .via-select svg {
+  .options svg {
     width: 12px;
   }
 }

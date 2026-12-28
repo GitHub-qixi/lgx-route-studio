@@ -10,6 +10,10 @@ Click a landmark to change the endpoints, or a bridge to close it. Switch betwee
 
 The opening example comes from a real [Python MCP session](src/data/example.json). On GitHub Pages, subsequent routes run in a Web Worker with the [Go planner](https://github.com/GitHub-qixi/lgx-route-mcp) compiled to WebAssembly. The UI is in Chinese. All map data is fictional.
 
+## Ask for directions
+
+Open **问路** and enter `From south station to art museum, step-free`. The [park example](https://github-qixi.github.io/lgx-route-studio/#ask) asks which park you mean. Pick 柳堤公园 (Willow Park, 755 m) or 滨江公园 (River Park, 680 m). The [offline grammar](src/question.ts) accepts a start, a destination, one optional waypoint and a step policy. It keeps current closures. WebAssembly performs the lookups locally. If the local Python agent is configured, it checks the choices again over MCP.
+
 ## Development
 
 Use Node.js 24.14+ and Go 1.26+. The build script fetches the tagged Go source, validates the bundled network and compiles the browser engine. Set `LGX_MCP_DIR` to use a local checkout instead.

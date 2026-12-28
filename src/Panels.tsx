@@ -119,10 +119,12 @@ export function Calls({ trace, pickFile, example, imported }: TraceProps) {
         </button>
       </div>
       <p className="subtle">
-        {trace.source === "mcp"
-          ? "记录来自 Python Agent 对 Go 服务的实际调用。"
-          : "当前路线在浏览器本地计算。"}
-        导入时会按栖川路网重新验证。
+        {imported
+          ? "已按本地路网复核地名和路线，来源由文件声明。"
+          : trace.source === "mcp"
+            ? "记录来自 Python Agent 对 Go 服务的实际调用。"
+            : "当前路线在浏览器本地计算。"}
+        导出的文件含查询地名，分享前请检查。
       </p>
       <button className="text-button" onClick={example}>
         查看南站到美术馆的 MCP 示例

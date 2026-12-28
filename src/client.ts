@@ -1,11 +1,13 @@
 import {
   parseTrace,
   requestSchema,
+  searchSchema,
   same,
   toHash,
   type Request,
   type Trace,
 } from "./domain";
+import type { Resolved } from "./question";
 
 export const mode =
   document.querySelector<HTMLMetaElement>('meta[name="route-mode"]')?.content ??
@@ -44,7 +46,7 @@ let worker: Worker | undefined;
 let nextId = 0;
 const pending = new Map<
   number,
-  { resolve: (v: Trace) => void; reject: (err: Error) => void }
+  { resolve: (v: unknown) => void; reject: (err: Error) => void }
 >();
 function initWorker() {
   const w = new Worker(new URL("./worker.ts", import.meta.url), {
@@ -55,7 +57,7 @@ function initWorker() {
     if (!task) return;
     pending.delete(data.id);
     if (data.error) task.reject(new Error(data.error));
-    else task.resolve(data.trace);
+    else task.resolve(data.result);
   };
   w.onerror = () => {
     w.terminate();
@@ -67,17 +69,12 @@ function initWorker() {
   return w;
 }
 
-export async function plan(query: Request, local = false): Promise<Trace> {
-  const q = requestSchema.parse(query);
-  if (!local && mode === "agent") {
-    const output = parseTrace(await api("plan", q));
-    if (!same(output.request, q)) throw new Error("收到的行程与请求不符。");
-    return output;
-  }
+async function runWorker(query: Request | string) {
   worker ??= initWorker();
-  const url = new URL("./engine/router.wasm", document.baseURI).href;
+  // Older builds exported planning only. Keep their cached binaries separate.
+  const url = new URL("./engine/router.wasm?api=2", document.baseURI).href;
   const id = nextId++;
-  return new Promise<Trace>((resolve, reject) => {
+  return new Promise<unknown>((resolve, reject) => {
     const timer = setTimeout(() => {
       pending.delete(id);
       reject(new Error("下载地图引擎超时，请检查网络后重试。"));
@@ -92,7 +89,40 @@ export async function plan(query: Request, local = false): Promise<Trace> {
         reject(e);
       },
     });
-    worker!.postMessage({ id, query: q, url });
+    worker!.postMessage({ id, query, url });
+  });
+}
+
+export async function lookup(query: string) {
+  const result = await runWorker(query);
+  return searchSchema.parse({
+    name: "search_places",
+    arguments: { query },
+    result,
+  });
+}
+
+export async function plan(
+  query: Request,
+  local = false,
+  resolved?: Resolved,
+): Promise<Trace> {
+  const q = requestSchema.parse(query);
+  if (resolved && !same(resolved.request, q))
+    throw new Error("请重新确认路线。");
+  if (!local && mode === "agent") {
+    const output = parseTrace(
+      await api("plan", { ...q, ask: resolved?.question }),
+    );
+    if (output.source !== "mcp" || !same(output.request, q))
+      throw new Error("收到的行程与请求不符。");
+    return output;
+  }
+  const output = parseTrace(await runWorker(q));
+  if (!resolved) return output;
+  return parseTrace({
+    ...output,
+    events: [...resolved.searches, ...output.events],
   });
 }
 
@@ -106,6 +136,13 @@ export async function importTrace(file: File) {
     throw new Error("记录格式或路线有误，请选择栖川地图导出的 JSON。");
   }
   const live = await plan(trace.request, true);
+  for (const event of trace.events) {
+    if (
+      event.name === "search_places" &&
+      !same(event.result, (await lookup(event.arguments.query)).result)
+    )
+      throw new Error("地名查找结果与记录不符，导入已取消。");
+  }
   if (!same(trace.routes, live.routes))
     throw new Error("重新计算的路线与记录不符，导入已取消。");
   return trace;

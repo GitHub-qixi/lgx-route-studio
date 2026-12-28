@@ -14,6 +14,7 @@ import {
   Footprints,
   TriangleAlert,
   MapPin,
+  MessageCircle,
 } from "lucide-react";
 import {
   city,
@@ -31,9 +32,10 @@ type FormProps = {
   query: Request;
   change: (q: Request) => void;
   reset: () => void;
+  ask: () => void;
 };
 
-export function RouteForm({ query: q, change, reset }: FormProps) {
+export function RouteForm({ query: q, change, reset, ask }: FormProps) {
   const [settings, open] = useState(false);
   function select(key: "from" | "to" | "via", text: string) {
     return (
@@ -99,6 +101,10 @@ export function RouteForm({ query: q, change, reset }: FormProps) {
         </button>
       </div>
       <div className="options">
+        <button className="ask-start" onClick={ask}>
+          <MessageCircle />
+          问路
+        </button>
         {q.via ? (
           <button onClick={() => change({ ...q, via: undefined })}>
             <X />

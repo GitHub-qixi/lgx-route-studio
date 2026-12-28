@@ -3,6 +3,7 @@ import { computeTrace, type Request } from "./domain";
 
 declare global {
   var lgxPlan: (json: string) => string;
+  var lgxSearch: (query: string) => string;
   var Go: new () => {
     importObject: WebAssembly.Imports;
     run: (instance: WebAssembly.Instance) => Promise<void>;
@@ -12,7 +13,9 @@ declare global {
 async function binary(url: string) {
   if (typeof DecompressionStream !== "undefined") {
     try {
-      const compressed = await fetch(url + ".gz");
+      const archive = new URL(url);
+      archive.pathname += ".gz";
+      const compressed = await fetch(archive);
       if (compressed.ok) {
         const blob = await compressed.blob();
         const header = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
@@ -41,21 +44,25 @@ async function load(url: string) {
   );
   // The Go runtime stays alive while this worker handles multiple queries.
   void go.run(instance);
-  if (!globalThis.lgxPlan) throw new Error("Wasm not ready");
+  if (!globalThis.lgxPlan || !globalThis.lgxSearch)
+    throw new Error("Wasm not ready");
 }
 
 let boot: Promise<void> | undefined;
 self.onmessage = async ({
   data,
 }: {
-  data: { id: number; query: Request; url: string };
+  data: { id: number; query: Request | string; url: string };
 }) => {
   try {
     await (boot ??= load(data.url));
-    const trace = computeTrace(data.query, (req) =>
-      JSON.parse(globalThis.lgxPlan(JSON.stringify(req))),
-    );
-    self.postMessage({ id: data.id, trace });
+    const result =
+      typeof data.query === "string"
+        ? JSON.parse(globalThis.lgxSearch(data.query))
+        : computeTrace(data.query, (req) =>
+            JSON.parse(globalThis.lgxPlan(JSON.stringify(req))),
+          );
+    self.postMessage({ id: data.id, result });
   } catch {
     boot = undefined;
     self.postMessage({

@@ -53,15 +53,20 @@ const placeSchema = z
       (!p.aliases || same(p.aliases, canonical.aliases))
     );
   });
-const eventSchema = z.discriminatedUnion("name", [
-  z.strictObject({
-    name: z.literal("search_places"),
-    arguments: z.strictObject({ query: z.string().min(1).max(96) }),
-    result: z.strictObject({
-      network: networkId,
-      places: z.array(placeSchema).max(city.places.length),
-    }),
+export const searchSchema = z.strictObject({
+  name: z.literal("search_places"),
+  arguments: z.strictObject({ query: z.string().trim().min(1).max(96) }),
+  result: z.strictObject({
+    network: networkId,
+    places: z
+      .array(placeSchema)
+      .max(city.places.length)
+      .refine((ps) => unique(ps.map((p) => p.id))),
   }),
+});
+export type SearchEvent = z.infer<typeof searchSchema>;
+const eventSchema = z.discriminatedUnion("name", [
+  searchSchema,
   z.strictObject({
     name: z.literal("plan_route"),
     arguments: requestSchema,
@@ -126,8 +131,7 @@ export function parseTrace(input: unknown): Trace {
   if (
     plans.length !== 2 ||
     events.slice(-2).some((e) => e.name !== "plan_route") ||
-    (trace.source === "wasm" && searches.length) ||
-    (trace.source === "mcp" &&
+    ((trace.source === "mcp" || searches.length > 0) &&
       [q.from, q.to, q.via].some((id) => id && !resolved.has(id)))
   ) {
     throw new Error("调用顺序或地点不匹配");

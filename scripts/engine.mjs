@@ -1,12 +1,30 @@
 // Build the exact Go engine used by the MCP server. Generate, don't commit, the
 // binary and Go's matching runtime glue. Set LGX_MCP_DIR for local development.
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { gzipSync } from "node:zlib";
 import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
-const source = "github.com/GitHub-qixi/lgx-route-mcp@v0.1.0";
+// The Go module cache is read-only. Copy bytes instead of propagating that
+// attribute to generated files, and repair files produced by older builds.
+function copyAsset(input, output) {
+  const previous = lstatSync(output, { throwIfNoEntry: false });
+  if (previous) {
+    if (!previous.isFile() || previous.nlink !== 1)
+      throw new Error("Unexpected build output: " + output);
+    if (!(previous.mode & 0o200)) chmodSync(output, 0o644);
+  }
+  writeFileSync(output, readFileSync(input));
+}
+
+const source = "github.com/GitHub-qixi/lgx-route-mcp@v0.2.0";
 const go = (...args) => execFileSync("go", args, { encoding: "utf8" }).trim();
 const root = process.env.LGX_MCP_DIR
   ? resolve(process.env.LGX_MCP_DIR)
@@ -53,19 +71,16 @@ const goRoot = execFileSync("go", ["env", "GOROOT"], {
   env,
   encoding: "utf8",
 }).trim();
-copyFileSync(
-  join(goRoot, "lib/wasm/wasm_exec.js"),
-  "src/generated/wasm_exec.js",
-);
-copyFileSync(join(goRoot, "LICENSE"), "public/engine/GO-LICENSE.txt");
-copyFileSync(join(root, "LICENSE"), "public/engine/LICENSE.txt");
-copyFileSync(join(root, "NOTICE"), "public/engine/MCP-NOTICE.txt");
-copyFileSync(
+copyAsset(join(goRoot, "lib/wasm/wasm_exec.js"), "src/generated/wasm_exec.js");
+copyAsset(join(goRoot, "LICENSE"), "public/engine/GO-LICENSE.txt");
+copyAsset(join(root, "LICENSE"), "public/engine/LICENSE.txt");
+copyAsset(join(root, "NOTICE"), "public/engine/MCP-NOTICE.txt");
+copyAsset(
   join(root, "third_party/go-sdk.LICENSE"),
   "public/engine/MCP-SDK-LICENSE.txt",
 );
-copyFileSync("NOTICE", "public/engine/STUDIO-NOTICE.txt");
-copyFileSync(
+copyAsset("NOTICE", "public/engine/STUDIO-NOTICE.txt");
+copyAsset(
   "node_modules/lucide-react/LICENSE",
   "public/engine/LUCIDE-LICENSE.txt",
 );

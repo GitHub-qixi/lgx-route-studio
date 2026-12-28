@@ -1,14 +1,18 @@
 import { execFile } from "node:child_process";
 import { parseTrace, same, type Request, type Trace } from "../src/domain.ts";
 
-export type Planner = (q: Request) => Promise<Trace>;
+import type { Question } from "../src/question.ts";
+
+export type Planner = (q: Request, ask?: Question) => Promise<Trace>;
 
 export function pythonAgent(executable: string): Planner {
-  return (q) =>
+  return (q, ask) =>
     new Promise((resolve, reject) => {
-      const args = ["--json", "--from", q.from, "--to", q.to];
+      const input = ask ?? q;
+      const args = ["--json", "--from=" + input.from, "--to=" + input.to];
       if (q.stepFree) args.push("--step-free");
-      if (q.via) args.push("--via", q.via);
+      if (input.via) args.push("--via=" + input.via);
+      for (const id of ask?.choices ?? []) args.push("--choose=" + id);
       for (const id of q.closed) args.push("--closed", id);
       execFile(
         executable,

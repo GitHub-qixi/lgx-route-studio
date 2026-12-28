@@ -20,6 +20,8 @@ import { favorites, importTrace, plan, mode } from "./client";
 import { WalkingMap } from "./map/WalkingMap";
 import { RouteForm, Itinerary } from "./Itinerary";
 import { Calls, Dialog, Saved } from "./Panels";
+import { Ask } from "./Ask";
+import type { Resolved } from "./question";
 import "./style.css";
 
 function App() {
@@ -27,7 +29,10 @@ function App() {
   const [draft, setDraft] = useState(sample.request);
   const [free, setFree] = useState(sample.request.stepFree);
   const [imported, setImported] = useState(false);
-  const [panel, setPanel] = useState<"saved" | "calls" | "link">();
+  const [panel, setPanel] = useState<
+    "saved" | "calls" | "link" | "ask" | "parks"
+  >();
+  const retry = useRef<Resolved | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [message, say] = useState("");
   const [problem, fail] = useState("");
@@ -46,6 +51,7 @@ function App() {
     setFocus(i);
   }
   function finish(t: Trace, origin: "example" | "imported" | "computed") {
+    retry.current = undefined;
     setTrace(t);
     setDraft(t.request);
     setFree(t.request.stepFree);
@@ -59,23 +65,28 @@ function App() {
     const dest = q ? toHash(q) : location.pathname + location.search;
     history.replaceState(null, "", dest);
   }
-  function reset() {
+  function reset(keepAddress = false) {
     generation.current++;
     finish(sample, "example");
-    address();
+    if (!keepAddress) address();
     setPanel(undefined);
     sidebar.current?.scrollTo({ top: 0 });
   }
-  async function calculate(raw: Request, useBrowser = false) {
+  async function calculate(
+    raw: Request,
+    useBrowser = false,
+    resolved?: Resolved,
+  ) {
     const token = ++generation.current;
     const q = requestSchema.parse({ ...raw, closed: [...raw.closed].sort() });
     setPanel(undefined);
     setDraft(q);
+    retry.current = resolved;
     setBusy(true);
     fail("");
     highlight(null);
     try {
-      const result = await plan(q, useBrowser);
+      const result = await plan(q, useBrowser, resolved);
       if (token !== generation.current) return;
       finish(result, "computed");
       address(q);
@@ -138,6 +149,11 @@ function App() {
       .then(setItems)
       .catch(() => say("收藏暂时不可用。"));
     function readURL() {
+      if (location.hash === "#ask") {
+        reset(true);
+        setPanel("parks");
+        return;
+      }
       const requested = fromHash(location.hash);
       if (requested) void calculate(requested);
       else if (location.hash) {
@@ -198,14 +214,21 @@ function App() {
             query={draft}
             change={(q) => void calculate(q)}
             reset={reset}
+            ask={() => setPanel("ask")}
           />
           <div className="output" aria-busy={busy}>
             {problem ? (
               <div className="error" role="alert">
                 <p>{problem}</p>
-                <button onClick={() => void calculate(draft)}>重试</button>
+                <button
+                  onClick={() => void calculate(draft, false, retry.current)}
+                >
+                  重试
+                </button>
                 {mode === "agent" && (
-                  <button onClick={() => void calculate(draft, true)}>
+                  <button
+                    onClick={() => void calculate(draft, true, retry.current)}
+                  >
                     浏览器计算
                   </button>
                 )}
@@ -271,15 +294,26 @@ function App() {
       {panel && (
         <Dialog
           title={
-            panel === "saved"
-              ? "收藏的路线"
-              : panel === "calls"
-                ? "调用记录"
-                : "分享路线"
+            panel === "ask" || panel === "parks"
+              ? "问路"
+              : panel === "saved"
+                ? "收藏的路线"
+                : panel === "calls"
+                  ? "调用记录"
+                  : "分享路线"
           }
-          close={() => setPanel(undefined)}
+          close={() => {
+            if (panel === "parks") address();
+            setPanel(undefined);
+          }}
         >
-          {panel === "calls" ? (
+          {panel === "ask" || panel === "parks" ? (
+            <Ask
+              closed={draft.closed}
+              example={panel === "parks"}
+              open={(answer) => void calculate(answer.request, false, answer)}
+            />
+          ) : panel === "calls" ? (
             <Calls
               trace={{ ...trace, request: choice }}
               imported={imported}
