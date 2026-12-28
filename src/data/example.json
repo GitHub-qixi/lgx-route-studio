@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "source": "mcp",
+  "network": "qichuan-v1",
+  "request": {
+    "from": "station",
+    "to": "museum",
+    "stepFree": true,
+    "closed": []
+  },
+  "routes": {
+    "shortest": {
+      "network": "qichuan-v1",
+      "found": true,
+      "meters": 1140,
+      "stairs": 36,
+      "stops": [
+        "station",
+        "garden",
+        "quay",
+        "square",
+        "museum"
+      ],
+      "segments": [
+        "south",
+        "walk",
+        "stone-bridge",
+        "boulevard"
+      ]
+    },
+    "stepFree": {
+      "network": "qichuan-v1",
+      "found": true,
+      "meters": 1440,
+      "stairs": 0,
+      "stops": [
+        "station",
+        "garden",
+        "park",
+        "books",
+        "museum"
+      ],
+      "segments": [
+        "south",
+        "sun-bridge",
+        "avenue",
+        "gallery"
+      ]
+    }
+  },
+  "events": [
+    {
+      "name": "search_places",
+      "arguments": {
+        "query": "南站"
+      },
+      "result": {
+        "network": "qichuan-v1",
+        "places": [
+          {
+            "id": "station",
+            "name": "南站",
+            "x": 154,
+            "y": 536,
+            "aliases": [
+              "火车站",
+              "栖川南站",
+              "south station"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "search_places",
+      "arguments": {
+        "query": "美术馆"
+      },
+      "result": {
+        "network": "qichuan-v1",
+        "places": [
+          {
+            "id": "museum",
+            "name": "美术馆",
+            "x": 827,
+            "y": 176,
+            "aliases": [
+              "市美术馆",
+              "art museum"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "plan_route",
+      "arguments": {
+        "from": "station",
+        "to": "museum",
+        "stepFree": false,
+        "closed": []
+      },
+      "result": {
+        "network": "qichuan-v1",
+        "found": true,
+        "meters": 1140,
+        "stairs": 36,
+        "stops": [
+          "station",
+          "garden",
+          "quay",
+          "square",
+          "museum"
+        ],
+        "segments": [
+          "south",
+          "walk",
+          "stone-bridge",
+          "boulevard"
+        ]
+      }
+    },
+    {
+      "name": "plan_route",
+      "arguments": {
+        "from": "station",
+        "to": "museum",
+        "stepFree": true,
+        "closed": []
+      },
+      "result": {
+        "network": "qichuan-v1",
+        "found": true,
+        "meters": 1440,
+        "stairs": 0,
+        "stops": [
+          "station",
+          "garden",
+          "park",
+          "books",
+          "museum"
+        ],
+        "segments": [
+          "south",
+          "sun-bridge",
+          "avenue",
+          "gallery"
+        ]
+      }
+    }
+  ]
+}

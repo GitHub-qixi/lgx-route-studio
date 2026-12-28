@@ -1,0 +1,6 @@
+src/data/
+src/generated/
+public/
+package-lock.json
+dist/
+node_modules/

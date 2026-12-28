@@ -1,0 +1,11 @@
+lgx-route-studio
+Copyright 2026 qixi (GitHub-qixi)
+
+The city map data, route engine and reference trace are from the companion projects
+https://github.com/GitHub-qixi/lgx-route-mcp and
+https://github.com/GitHub-qixi/lgx-route-agent, both under Apache-2.0.
+
+The browser bundle includes the Go WebAssembly runtime (Copyright The Go Authors)
+and Lucide icons. See engine/GO-LICENSE.txt, engine/LUCIDE-LICENSE.txt,
+engine/MCP-NOTICE.txt, engine/MCP-SDK-LICENSE.txt and third-party.md in the build
+for third-party notices and licenses. Illustration and interface code are original.
