@@ -927,41 +927,170 @@ dialog::backdrop {
 .saved-list li {
   border-bottom: 1px solid var(--line);
 }
+.trace-overview {
+  margin: 0 0 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  align-items: baseline;
+}
+.trace-origin {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 13px;
+}
+.trace-overview h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.trace-overview > p {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--teal);
+}
+.trace-intro {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.trace-intro > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 2px;
+}
+.trace-intro button {
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--teal);
+  font-weight: 600;
+}
+.trace-intro button:first-child {
+  background: var(--teal);
+  color: white;
+}
+.trace li {
+  position: relative;
+}
+.trace li:not(:last-child)::before {
+  position: absolute;
+  content: "";
+  left: 14px;
+  top: 32px;
+  bottom: -32px;
+  width: 1px;
+  pointer-events: none;
+  background: #adceca;
+}
 .trace button {
   width: 100%;
   font-size: 14px;
   text-align: left;
-  padding: 11px 4px;
-  gap: 12px;
+  padding: 10px 2px;
+  gap: 10px;
 }
-.trace button > svg:first-child {
+.trace-count {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  background: var(--soft);
   color: var(--teal);
+  font-size: 13px;
+  font-weight: 650;
 }
-.trace button > span {
-  display: flex;
-  align-items: baseline;
-  gap: 2px 8px;
+.trace-step {
+  display: grid;
   flex: 1;
-  flex-wrap: wrap;
+  min-width: 0;
+  gap: 1px 8px;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
   overflow-wrap: anywhere;
 }
-.trace button span span {
+.trace-step code {
+  font-size: 12px;
+  color: #546876;
+}
+.trace-outcome {
+  grid-row: 2;
+  grid-column: 1 / -1;
   font-size: 13px;
   color: var(--muted);
 }
-.trace code {
-  width: 100%;
-  font-size: 12px;
-  color: #546876;
+.trace button > svg {
+  color: var(--muted);
+  flex: none;
+}
+.trace button[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.trace button[aria-expanded="true"] .trace-count {
+  background: var(--teal);
+  color: white;
 }
 .trace pre {
   max-height: 230px;
   overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0 0 10px 36px;
   border-radius: 8px;
   background: #eff4f5;
   padding: 12px;
   font-size: 13px;
   line-height: 1.6;
+}
+@media (max-width: 450px) {
+  .trace-overview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .trace button {
+    gap: 7px;
+    padding-block: 8px;
+  }
+  .trace-step {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 5px;
+    font-size: 13px;
+  }
+  .trace-step code {
+    font-size: 11px;
+    font-family: Consolas, "Liberation Mono", monospace;
+  }
+  .trace-intro p {
+    font-size: 13px;
+  }
+  .trace-overview {
+    margin-bottom: 10px;
+  }
+  .trace-overview h3 {
+    font-size: 15px;
+  }
+  .trace-overview > p {
+    font-size: 13px;
+  }
+  .trace-intro > div {
+    margin: 9px 0 0;
+  }
+  .trace pre {
+    margin-left: 0;
+    position: relative;
+    z-index: 1;
+    font-size: 12px;
+  }
+  .trace-intro button {
+    flex: 1;
+    padding-inline: 6px;
+    min-height: 42px;
+  }
 }
 .file-actions {
   margin-top: 18px;

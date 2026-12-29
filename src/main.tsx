@@ -12,6 +12,7 @@ import {
   toHash,
   selected,
   sample,
+  parkSample,
   requestSchema,
   type Trace,
   type Request,
@@ -48,7 +49,7 @@ function App() {
   const [free, setFree] = useState(sample.request.stepFree);
   const [imported, setImported] = useState(false);
   const [panel, setPanel] = useState<
-    "saved" | "calls" | "link" | "ask" | "parks"
+    "saved" | "calls" | "replay" | "link" | "ask" | "parks"
   >();
   const retry = useRef<Resolved | undefined>(undefined);
   const [busy, setBusy] = useState(false);
@@ -89,6 +90,19 @@ function App() {
     if (!keepAddress) address();
     setPanel(undefined);
     sidebar.current?.scrollTo({ top: 0 });
+  }
+  function openReplay() {
+    generation.current++;
+    finish(parkSample, "example");
+    history.replaceState(null, "", "#trace");
+    say("");
+    setPanel("replay");
+    sidebar.current?.scrollTo({ top: 0 });
+  }
+  function closePanel() {
+    if (panel === "parks") address();
+    if (panel === "replay") address(parkSample.request);
+    setPanel(undefined);
   }
   async function calculate(
     raw: Request,
@@ -145,7 +159,7 @@ function App() {
     }
   }
   async function readFile(f: File) {
-    setPanel(undefined);
+    closePanel();
     const token = ++generation.current;
     setBusy(true);
     try {
@@ -167,6 +181,10 @@ function App() {
       .then(setItems)
       .catch(() => say("收藏暂时不可用。"));
     function readURL() {
+      if (location.hash === "#trace") {
+        openReplay();
+        return;
+      }
       if (location.hash === "#ask") {
         reset(true);
         setPanel("parks");
@@ -326,19 +344,17 @@ function App() {
       />
       {panel && (
         <Dialog
+          key={panel}
           title={
             panel === "ask" || panel === "parks"
               ? t("问路")
               : panel === "saved"
                 ? t("收藏的路线")
-                : panel === "calls"
+                : panel === "calls" || panel === "replay"
                   ? t("调用记录")
                   : t("分享路线")
           }
-          close={() => {
-            if (panel === "parks") address();
-            setPanel(undefined);
-          }}
+          close={closePanel}
         >
           {panel === "ask" || panel === "parks" ? (
             <Ask
@@ -346,10 +362,19 @@ function App() {
               example={panel === "parks"}
               open={(answer) => void calculate(answer.request, false, answer)}
             />
-          ) : panel === "calls" ? (
+          ) : panel === "calls" || panel === "replay" ? (
             <Calls
               trace={{ ...trace, request: choice }}
               imported={imported}
+              recorded={trace === sample || trace === parkSample}
+              replay={panel === "replay"}
+              openReplay={openReplay}
+              viewMap={closePanel}
+              tryAgain={() => {
+                reset(true);
+                history.replaceState(null, "", "#ask");
+                setPanel("parks");
+              }}
               pickFile={() => file.current?.click()}
               example={() => {
                 reset();

@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "source": "mcp",
+  "network": "qichuan-v1",
+  "request": {
+    "from": "willow",
+    "to": "museum",
+    "stepFree": true,
+    "closed": []
+  },
+  "routes": {
+    "shortest": {
+      "network": "qichuan-v1",
+      "found": true,
+      "meters": 755,
+      "stairs": 0,
+      "stops": [
+        "willow",
+        "campus",
+        "museum"
+      ],
+      "segments": [
+        "willow-bridge",
+        "school"
+      ]
+    },
+    "stepFree": {
+      "network": "qichuan-v1",
+      "found": true,
+      "meters": 755,
+      "stairs": 0,
+      "stops": [
+        "willow",
+        "campus",
+        "museum"
+      ],
+      "segments": [
+        "willow-bridge",
+        "school"
+      ]
+    }
+  },
+  "events": [
+    {
+      "name": "search_places",
+      "arguments": {
+        "query": "公园"
+      },
+      "result": {
+        "network": "qichuan-v1",
+        "places": [
+          {
+            "id": "willow",
+            "name": "柳堤公园",
+            "x": 365,
+            "y": 135,
+            "aliases": [
+              "柳堤",
+              "willow park"
+            ]
+          },
+          {
+            "id": "park",
+            "name": "滨江公园",
+            "x": 604,
+            "y": 501,
+            "aliases": [
+              "江边公园",
+              "river park"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "search_places",
+      "arguments": {
+        "query": "willow"
+      },
+      "result": {
+        "network": "qichuan-v1",
+        "places": [
+          {
+            "id": "willow",
+            "name": "柳堤公园",
+            "x": 365,
+            "y": 135,
+            "aliases": [
+              "柳堤",
+              "willow park"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "search_places",
+      "arguments": {
+        "query": "美术馆"
+      },
+      "result": {
+        "network": "qichuan-v1",
+        "places": [
+          {
+            "id": "museum",
+            "name": "美术馆",
+            "x": 827,
+            "y": 176,
+            "aliases": [
+              "市美术馆",
+              "art museum"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "plan_route",
+      "arguments": {
+        "from": "willow",
+        "to": "museum",
+        "stepFree": false,
+        "closed": []
+      },
+      "result": {
+        "network": "qichuan-v1",
+        "found": true,
+        "meters": 755,
+        "stairs": 0,
+        "stops": [
+          "willow",
+          "campus",
+          "museum"
+        ],
+        "segments": [
+          "willow-bridge",
+          "school"
+        ]
+      }
+    },
+    {
+      "name": "plan_route",
+      "arguments": {
+        "from": "willow",
+        "to": "museum",
+        "stepFree": true,
+        "closed": []
+      },
+      "result": {
+        "network": "qichuan-v1",
+        "found": true,
+        "meters": 755,
+        "stairs": 0,
+        "stops": [
+          "willow",
+          "campus",
+          "museum"
+        ],
+        "segments": [
+          "willow-bridge",
+          "school"
+        ]
+      }
+    }
+  ]
+}

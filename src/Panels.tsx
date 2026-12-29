@@ -55,9 +55,27 @@ type TraceProps = {
   pickFile: () => void;
   example: () => void;
   imported: boolean;
+  recorded: boolean;
+  replay: boolean;
+  openReplay: () => void;
+  viewMap: () => void;
+  tryAgain: () => void;
 };
 
-export function Calls({ trace, pickFile, example, imported }: TraceProps) {
+export function Calls({
+  trace,
+  pickFile,
+  example,
+  imported,
+  recorded,
+  replay,
+  openReplay,
+  viewMap,
+  tryAgain,
+}: TraceProps) {
+  const route = trace.request.stepFree
+    ? trace.routes.stepFree
+    : trace.routes.shortest;
   const { en, t, routeTitle, placeName, distance, steps, join } = useLocale();
   const [shown, setShown] = useState(-1);
   const [check, setCheck] = useState<"ready" | "busy" | "done" | "error">(
@@ -79,27 +97,71 @@ export function Calls({ trace, pickFile, example, imported }: TraceProps) {
   }
   return (
     <>
-      <p className="subtle">
-        {routeTitle(trace.request)}
-        <br />
-        {imported ? t("已导入 · ") : ""}
-        {source} · {trace.events.length}{" "}
-        {trace.source === "index" ? t("步查询") : t("次调用")}
-      </p>
-      <ol className="trace">
+      <div className="trace-overview">
+        <div className="trace-origin">
+          {recorded
+            ? en
+              ? "Recorded example · "
+              : "示例回放 · "
+            : imported
+              ? t("已导入 · ")
+              : ""}
+          {source} · {trace.events.length}{" "}
+          {trace.source === "index" ? t("步查询") : t("次调用")}
+        </div>
+        <h3>{routeTitle(trace.request)}</h3>
+        <p>
+          {route.found
+            ? `${distance(route.meters)} · ${steps(route.stairs)}`
+            : t("无可用路线")}
+        </p>
+        {replay && (
+          <div className="trace-intro">
+            <p>
+              {en
+                ? "Two parks matched. The agent checked the selected ID before routing."
+                : "搜到两座公园。选定柳堤公园后，先核对 ID，再算路。"}
+            </p>
+            <div>
+              <button onClick={viewMap}>
+                {en ? "View walk" : "在地图上看"}
+              </button>
+              <button onClick={tryAgain}>
+                {en ? "Pick a park" : "自己选公园"}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+      <ol className="trace" aria-label={en ? "Steps in order" : "规划步骤"}>
         {trace.events.map((event, i) => {
           const search = event.name === "search_places";
-          const label = search
-            ? en
-              ? "Find “" +
-                (event.arguments.query === "公园"
-                  ? "park"
-                  : event.arguments.query) +
-                "”"
-              : "查找「" + event.arguments.query + "」"
-            : event.arguments.stepFree
-              ? t("避开台阶")
-              : t("最短路线");
+          const prior = trace.events[i - 1];
+          const confirmed =
+            search &&
+            prior?.name === "search_places" &&
+            prior.result.places.length > 1 &&
+            event.result.places.length === 1 &&
+            prior.result.places.some(
+              (p) =>
+                p.id === event.arguments.query &&
+                p.id === event.result.places[0].id,
+            );
+          const label = confirmed
+            ? (en ? "Verify ID" : "核对 ID") + " · " + event.arguments.query
+            : search
+              ? en
+                ? "Find “" +
+                  (event.arguments.query === "公园"
+                    ? "park"
+                    : event.arguments.query === "美术馆"
+                      ? "museum"
+                      : event.arguments.query) +
+                  "”"
+                : "查找「" + event.arguments.query + "」"
+              : event.arguments.stepFree
+                ? t("避开台阶")
+                : t("最短路线");
           const outcome = search
             ? join(event.result.places.map((p) => placeName(p.id))) ||
               t("未匹配")
@@ -114,15 +176,24 @@ export function Calls({ trace, pickFile, example, imported }: TraceProps) {
                 onClick={() => setShown(shown === i ? -1 : i)}
                 aria-expanded={shown === i}
               >
-                <CircleCheck size={19} />
-                <span>
+                <span className="trace-count" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span className="trace-step">
                   <strong>{label}</strong>
-                  <span>{outcome}</span>
+                  <span className="trace-outcome">{outcome}</span>
                   <code>{event.name}</code>
                 </span>
-                <ChevronDown size={17} />
+                <ChevronDown aria-hidden="true" size={17} />
               </button>
-              {shown === i && <pre>{JSON.stringify(event, null, 2)}</pre>}
+              {shown === i && (
+                <pre
+                  tabIndex={0}
+                  aria-label={en ? "Tool input and result" : "工具输入与结果"}
+                >
+                  {JSON.stringify(event, null, 2)}
+                </pre>
+              )}
             </li>
           );
         })}
@@ -165,9 +236,15 @@ export function Calls({ trace, pickFile, example, imported }: TraceProps) {
         {en && " "}
         {t("导出的文件含查询地名，分享前请检查。")}
       </p>
-      <button className="text-button" onClick={example}>
-        {t("查看南站到美术馆的 MCP 示例")}
-      </button>
+      {replay ? (
+        <button className="text-button" onClick={example}>
+          {t("查看南站到美术馆的 MCP 示例")}
+        </button>
+      ) : (
+        <button className="text-button" onClick={openReplay}>
+          {en ? "Replay the two parks example" : "回放「两座公园」的 MCP 记录"}
+        </button>
+      )}
     </>
   );
 }

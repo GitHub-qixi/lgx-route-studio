@@ -1,6 +1,7 @@
 import { z } from "zod";
 import network from "./data/network.json" with { type: "json" };
 import example from "./data/example.json" with { type: "json" };
+import parks from "./data/parks.json" with { type: "json" };
 
 export const city = network;
 export type Place = (typeof city.places)[number];
@@ -176,6 +177,9 @@ export function computeTrace(
   });
 }
 export const sample = parseTrace(example);
+// Recorded with the Python CLI and Go MCP server. Preserve the original
+// query and all five events; loading a replay never invokes a model.
+export const parkSample = parseTrace(parks);
 
 export function fromHash(hash: string): Request | undefined {
   if (!hash || hash === "#") return;

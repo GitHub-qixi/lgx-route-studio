@@ -21,6 +21,22 @@ try {
   for (const en of [false, true]) {
     if (en) url.searchParams.set("lang", "en");
     else url.searchParams.delete("lang");
+    const trace = await browser.newPage({
+      viewport: { width: 1100, height: 1000 },
+      deviceScaleFactor: 1.5,
+      locale: en ? "en-US" : "zh-CN",
+      reducedMotion: "reduce",
+    });
+    await trace.goto(url.href + "#trace");
+    const dialog = trace.getByRole("dialog");
+    await dialog.getByRole("listitem").nth(4).waitFor();
+    await trace.evaluate(() => document.fonts.ready.then(() => {}));
+    await dialog.screenshot({
+      path: `docs/replay${en ? "-en" : ""}.png`,
+      animations: "disabled",
+    });
+    await trace.close();
+    if (process.argv.includes("--trace-only")) continue;
     for (const { width, height, suffix } of layouts) {
       const page = await browser.newPage({
         viewport: { width, height },

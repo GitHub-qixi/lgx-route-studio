@@ -54,4 +54,4 @@ npx playwright install firefox webkit
 npm run e2e:cross -- e2e/map-labels.spec.ts
 ```
 
-[环境要求](../README.md#本地运行) · [Prerequisites](../README.en.md#development) · [布局单元测试 / Unit tests](../tests/map-labels.test.ts)
+[环境要求](../README.md#本地运行) · [Prerequisites](guide.en.md#development) · [布局单元测试 / Unit tests](../tests/map-labels.test.ts)
