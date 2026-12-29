@@ -55,6 +55,9 @@ execFileSync(
   [
     "build",
     "-mod=readonly",
+    // The same engine may come from a checkout or the read-only Go cache.
+    // Keep the developer's local commit and dirty state out of the binary.
+    "-buildvcs=false",
     "-trimpath",
     "-ldflags=-s -w",
     "-o",

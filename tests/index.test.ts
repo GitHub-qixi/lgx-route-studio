@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { before, test } from "node:test";
+import { gunzipSync } from "node:zlib";
 import { bridges, city, sample, type Request } from "../src/domain.ts";
 import { indexedLookup, indexedTrace } from "../src/route-index.ts";
 
@@ -12,6 +13,16 @@ before(async () => {
   );
   const { instance } = await WebAssembly.instantiate(binary, go.importObject);
   void go.run(instance);
+});
+
+test("the compressed planner matches the raw module and carries no checkout state", () => {
+  const base = new URL("../public/engine/", import.meta.url);
+  const module = readFileSync(new URL("router.wasm", base));
+  const packed = readFileSync(new URL("router.wasm.gz", base));
+  assert.ok(gunzipSync(packed).equals(module));
+  for (const key of ["vcs.revision=", "vcs.modified=", "vcs.time="]) {
+    assert.equal(module.includes(key), false, key);
+  }
 });
 
 test("every indexed name and substring agrees with live Go lookup", () => {

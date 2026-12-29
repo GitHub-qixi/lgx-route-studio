@@ -24,7 +24,7 @@ A visitor typing `park` could mean either park. The question parser searches for
 
 ## Development
 
-Use Node.js 24.14+ and Go 1.26+. The build script fetches the tagged Go source, validates the bundled network and compiles the browser engine. Set `LGX_MCP_DIR` to use a local checkout instead.
+Use Node.js 24.14+ and Go 1.26+. The build script fetches the tagged Go source, validates the bundled network and compiles the browser engine. Set `LGX_MCP_DIR` to a [v0.3.0 checkout](https://github.com/GitHub-qixi/lgx-route-mcp/tree/v0.3.0) to use the same source locally. The [build](../scripts/engine.mjs) excludes Git metadata so a local checkout and the Go module cache produce the same browser engine with the same toolchain. A [test](../tests/index.test.ts) compares the decompressed and raw WebAssembly bytes.
 
 ```sh
 npm ci

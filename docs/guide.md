@@ -38,7 +38,9 @@
 
 ## 本地运行
 
-需要 Node.js 24.14+ 和 Go 1.26+。首次构建会下载固定版本的 [lgx-route-mcp](https://github.com/GitHub-qixi/lgx-route-mcp)，在本机编译 WebAssembly，并核对路网数据。已克隆配套仓库时可用 `LGX_MCP_DIR` 指向其根目录。
+需要 Node.js 24.14+ 和 Go 1.26+。首次构建会下载固定版本的 [lgx-route-mcp](https://github.com/GitHub-qixi/lgx-route-mcp)，在本机编译 WebAssembly，并核对路网数据。已克隆配套仓库时可用 `LGX_MCP_DIR` 指向其根目录。模块代理暂时无法拉取版本时，可检出 [v0.3.0 源码](https://github.com/GitHub-qixi/lgx-route-mcp/tree/v0.3.0) 并指定这个目录。
+
+在同一台机器上用相同的 Go 工具链和这份源码构建，模块缓存与本地检出两种方式会生成相同的浏览器引擎。[构建脚本](../scripts/engine.mjs) 会略过本地 Git 状态。[测试](../tests/index.test.ts) 会对照原始 WebAssembly 与 gzip 解压后的字节。
 
 ```sh
 npm ci
